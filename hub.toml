@@ -1,0 +1,8 @@
+name = "bond-hub"
+base = "main"
+
+[repos.bond]
+url   = "https://github.com/jmanuelcorral/bond.git"
+path  = "repos/bond"
+base  = "main"
+link  = "symlink"
