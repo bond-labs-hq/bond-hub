@@ -6,3 +6,8 @@ url   = "https://github.com/jmanuelcorral/bond.git"
 path  = "repos/bond"
 base  = "main"
 link  = "symlink"
+
+[repos.bond-app]
+path  = "repos/bond-app"
+base  = "main"
+link  = "symlink"
