@@ -6,7 +6,7 @@ date: "2026-11-10"
 decided_by: "agent:claude/refino"
 accepted_by: ""
 accepted_via: ""
-supersedes: ""
+supersedes: "2026-11-10-bond-app-autenticacion-de-agentes-en-el-contenedor-propuesta"
 superseded_by: ""
 links:
   - "plan: docs/plans/2026-11-10-bond-app.md"

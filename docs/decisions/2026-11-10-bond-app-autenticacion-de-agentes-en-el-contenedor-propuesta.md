@@ -1,13 +1,13 @@
 ---
 id: "2026-11-10-bond-app-autenticacion-de-agentes-en-el-contenedor-propuesta"
 title: "bond-app: autenticación de agentes en el contenedor (propuesta)"
-status: "proposed"
+status: "superseded"
 date: "2026-11-10"
 decided_by: "agent:claude/refino"
-accepted_by: ""
-accepted_via: ""
+accepted_by: "usuario, 2026-11-10, en conversación: «Sustituirlas»"
+accepted_via: "user"
 supersedes: ""
-superseded_by: ""
+superseded_by: "2026-11-10-bond-app-copia-de-la-credencial-del-agente-por-run-por-stdin-propuesta"
 links:
   - "branch: main"
   - "head: d7ba42d"

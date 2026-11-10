@@ -1,12 +1,12 @@
 ---
 id: "2026-11-10-bond-app-el-token-de-github-llega-al-contenedor-por-stdin-de-docker-exec-propuesta"
 title: "bond-app: el token de GitHub llega al contenedor por stdin de docker exec (propuesta)"
-status: "proposed"
+status: "accepted"
 date: "2026-11-10"
 decided_by: "agent:claude/refino"
-accepted_by: ""
-accepted_via: ""
-supersedes: ""
+accepted_by: "usuario, 2026-11-10, en conversación: «Rechazar API key, aceptar resto» (P-D8 de P0)"
+accepted_via: "user"
+supersedes: "2026-11-10-bond-app-token-de-github-como-fichero-secreto-propuesta"
 superseded_by: ""
 links:
   - "plan: docs/plans/2026-11-10-bond-app.md"
