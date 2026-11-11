@@ -1,13 +1,13 @@
 ---
 id: "2026-11-10-bond-app-pat-de-github-fino-por-run-fuera-de-la-imagen"
 title: "bond-app: PAT de GitHub fino, por run, fuera de la imagen"
-status: "accepted"
+status: "superseded"
 date: "2026-11-10"
 decided_by: "agent:claude/refino"
-accepted_by: "Usuario, 2026-11-10, al aprobar el plan bond-app: \"si, apruebo, arrancamos\" (plan docs/plans/2026-11-10-bond-app.md)"
+accepted_by: "«podemos \"traspasarle el gh_auth\" o hacer el login mas interactivo?» y, preguntado si eso sustituía al PAT fino de D5, eligió «Usar tu sesión de gh», «Ahora, dentro de P3» (usuario, 2026-11-11)"
 accepted_via: "user"
 supersedes: ""
-superseded_by: ""
+superseded_by: "2026-11-11-bond-app-el-token-de-github-de-los-runs-sale-de-la-sesion-de-gh-del-usuario"
 links:
   - "branch: main"
   - "head: d7ba42d"
