@@ -126,12 +126,19 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
   6. El e2e «criterio 3 (agente de hub)» no depende de la respuesta libre del LLM y pasa 3 de 3.
   7. Guarda de MEDIUM-2 completa (medios de la revisión de P2): si falla la captura del árbol con `verify_commands` no vacío, el run se bloquea en vez de entregar sin comparar (M-1); el commit se crea desde el árbol verificado (`commit-tree` o índice temporal), sin que el índice compartido con el agente pueda interponerse (M-2); el «flip-flop» del árbol durante la verificación se cierra o queda documentado como límite (M-3). Con tests.
 - Actions:
-  - [ ] Confirmar vigencia de cada punto.
-  - [ ] Implementar con tests.
-  - [ ] typecheck, `npm test`, `npm run test:ui`, `npm run test:integration` (sandboxes, en serie; el e2e del criterio 6 tres veces). Registrar resultados.
-  - [ ] Presentar evidencia y parar para revisión.
+  - [x] Confirmar vigencia de cada punto.
+  - [x] Implementar con tests.
+  - [x] typecheck, `npm test`, `npm run test:ui`, `npm run test:integration` (sandboxes, en serie; el e2e del criterio 6 tres veces). Registrar resultados.
+  - [x] Presentar evidencia y parar para revisión.
 - Verification: suites en verde y el e2e del criterio 6 estable.
-- Risks and recovery: cambiar códigos HTTP puede afectar al tablero; revisar sus llamadas.
+- Risks and recovery: cambiar códigos HTTP puede afectar al tablero; revisar sus llamadas.- Vigencia: la cláusula del criterio 4 «la rotación de clave fallida se reintenta en la siguiente pasada» es obsoleta: bond-app ya no rota claves (era del SSH de P1; la columna `ssh_private_key` se eliminó en la migración). Se descarta sin código.
+- Deuda que deja (revisiones pi r1/r2, bajos):
+  - Con sparse-checkout/skip-worktree activado por el agente, el índice temporal sembrado desde HEAD commitea el borrado de las entradas ausentes del worktree.
+  - La rama `cancelled` de `cancellationRequested` en el arranque es seguro de futuro (hoy inalcanzable): comentarlo.
+  - `req.destroy()` tras el 413 puede mandar RST antes de que un cliente lento lea la respuesta.
+  - Un test que falla antes de `orchestrator.stop()` deja handles abiertos hasta el timeout global.
+  - Sin test: 400 por `JsonParseError`/`ValidationError` del handler global (B-2) y guardas M-1/M-3 de la ruta hub (B-7, que además cuenta el fallo de captura como fallo de verificación en vez de bloquear directo).
+  - La pasada de arranque borra redes huérfanas sin gracia (B-4, sin nota); `RunRepository.update` acepta `created_at` solo por un test (B-6); `update-ref` sin CAS y el índice del agente queda obsoleto tras la entrega (B-8); el e2e del criterio 6 sigue con `skip` por `piConfig()` (B-10).
 
 ### P4: pulido visual y de setup
 
@@ -159,12 +166,12 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
 | --- | --- | --- | --- | --- |
 | P1 | implemented | passed | accepted (D16; pi r1 rechaza por A-1, r2 acepta sin altos) | rama `plan/bond-app-deuda-p1` integrada por fast-forward: bond `73fd4c7`, bond-app `502ff89`+`7e96390`. bond `bun test` 788/788; bond-app typecheck OK, unit 168/168, ui 47/47, integración 37 + 2 omitidos, sandboxes limpios. Runs `docs/decisions/runs/2026-11-17-kevin-…` y `…-stuart-…` |
 | P2 | implemented | passed | accepted (D16; pi r1 acepta sin altos, M-1..M-3 a P3) | bond-app `22c41fe` integrado por fast-forward en `main`. Typecheck OK, unit 183/183, ui 47/47, integración 37 + 2 omitidos, sandboxes limpios. Run `docs/decisions/runs/2026-11-17-kevin-use-the-plan-execute-skill-to-implement-2.md` |
-| P3 | pending | not_run | pending | none yet |
+| P3 | implemented | passed | accepted (D16; pi r1 rechaza por A-1 —índice temporal vacío borraba ficheros trackeados-ignorados—, r2 acepta sin altos) | bond-app `677ad39`, `ec32c5a`, `178515e` integrados por fast-forward en `main`. Typecheck OK (falló en `677ad39` por los fakes, corregido en `ec32c5a`), unit 199/199, ui 47/47, integración 37 + 2 omitidos, e2e del criterio 6 3/3 (y 3/3 de kevin), sandboxes limpios. Runs `docs/decisions/runs/2026-11-17-kevin-use-the-plan-execute-skill-to-implement-3.md` y `…-kevin-review-round-1-of-p3-rejected-full-repor.md` |
 | P4 | pending | not_run | pending | none yet |
 
 ## Next step
 
-P1 y P2 aceptadas e integradas. Siguiente: P3 (robustez del orquestador y tests, con la guarda de MEDIUM-2 heredada de P2) con `plan-team` en el hub (rama vertical `plan/bond-app-deuda-p3`, repo `bond-app`). Después P4 (pulido visual y de setup, bond-app y bond).
+P1, P2 y P3 aceptadas e integradas. Siguiente y última: P4 (pulido visual y de setup) con `plan-team` en el hub (rama vertical `plan/bond-app-deuda-p4`, repos `bond-app` y `bond`).
 
 ## Evidence and tracking
 
