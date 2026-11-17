@@ -96,12 +96,19 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
   5. D1: `/transition` solo permite cancelar y las transiciones que no se saltan verificación ni PR; el resto da 4xx con mensaje.
   6. B-2 de P5: antes de lanzar y antes de entregar un run de hub existente, el tablero muestra los destinos de push que fija su `hub.toml`.
 - Actions:
-  - [ ] Confirmar vigencia de cada punto.
-  - [ ] Implementar con tests unitarios por caso (fallos simulados de push/PR, cancel intermedio, árbol cambiado, transiciones prohibidas).
-  - [ ] typecheck, `npm test`, `npm run test:ui`, `npm run test:integration` (sandboxes, en serie). Registrar resultados.
-  - [ ] Presentar evidencia y parar para revisión.
+  - [x] Confirmar vigencia de cada punto.
+  - [x] Implementar con tests unitarios por caso (fallos simulados de push/PR, cancel intermedio, árbol cambiado, transiciones prohibidas).
+  - [x] typecheck, `npm test`, `npm run test:ui`, `npm run test:integration` (sandboxes, en serie). Registrar resultados.
+  - [x] Presentar evidencia y parar para revisión.
 - Verification: suites en verde; e2e de entrega contra `bond-app-sandbox` y el hub de prueba; sandboxes sin PRs ni ramas sobrantes.
 - Risks and recovery: los reintentos no deben duplicar PRs ni empujar dos veces objetos distintos; mantener la regla de P4 de que root decide qué objeto se empuja.
+- Deuda que deja (revisión pi r1, bajos; los medios pasan a P3 criterio 7):
+  - D2 leído como 3 intentos en total (inicial + 2 reintentos); el test no demuestra que la espera crezca; `delays[attempt-1] ?? 1000` es código muerto.
+  - El PR se reintenta también ante errores no transitorios (401/403/404, validación); `shouldRetryPush` decide por subcadenas del mensaje (mejor por `PUSH_EXIT`).
+  - Un verify que genera ficheros no ignorados bloquea siempre la entrega (exit 9): documentarlo en el campo verify.
+  - `blocked → failed` sin motivo pierde el motivo original del bloqueo.
+  - Un cancel durante la espera del backoff dispara un intento más contra un run muerto.
+  - Tablero: sin test del fallback `ticket.repos` de `hubPushDestinations`; «Lanzar» de un hub aún sin crear no muestra destinos; lista repos que la entrega filtraría.
 
 ### P3: robustez del orquestador y tests
 
@@ -117,6 +124,7 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
   4. Barrido de redes con periodo de gracia; timeout de `queued` desde `created_at`; la rotación de clave fallida se reintenta en la siguiente pasada; `startRun` filtra las opciones.
   5. P5 L-1…L-6: nombres de repo validados en `unblockHub`; sin colisión posible con `_hub_`; `check()` con `teamAgent` por defecto correcto; el agente de hub no depende de que el agente del ticket sea pi; notas de análisis sin repetir; el hub creado desde una lista tiene destino de entrega o se avisa.
   6. El e2e «criterio 3 (agente de hub)» no depende de la respuesta libre del LLM y pasa 3 de 3.
+  7. Guarda de MEDIUM-2 completa (medios de la revisión de P2): si falla la captura del árbol con `verify_commands` no vacío, el run se bloquea en vez de entregar sin comparar (M-1); el commit se crea desde el árbol verificado (`commit-tree` o índice temporal), sin que el índice compartido con el agente pueda interponerse (M-2); el «flip-flop» del árbol durante la verificación se cierra o queda documentado como límite (M-3). Con tests.
 - Actions:
   - [ ] Confirmar vigencia de cada punto.
   - [ ] Implementar con tests.
@@ -150,13 +158,13 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
 | P1 | implemented | passed | accepted (D16; pi r1 rechaza por A-1, r2 acepta sin altos) | rama `plan/bond-app-deuda-p1` integrada por fast-forward: bond `73fd4c7`, bond-app `502ff89`+`7e96390`. bond `bun test` 788/788; bond-app typecheck OK, unit 168/168, ui 47/47, integración 37 + 2 omitidos, sandboxes limpios. Runs `docs/decisions/runs/2026-11-17-kevin-…` y `…-stuart-…` |
-| P2 | pending | not_run | pending | none yet |
+| P2 | implemented | passed | accepted (D16; pi r1 acepta sin altos, M-1..M-3 a P3) | bond-app `22c41fe` integrado por fast-forward en `main`. Typecheck OK, unit 183/183, ui 47/47, integración 37 + 2 omitidos, sandboxes limpios. Run `docs/decisions/runs/2026-11-17-kevin-use-the-plan-execute-skill-to-implement-2.md` |
 | P3 | pending | not_run | pending | none yet |
 | P4 | pending | not_run | pending | none yet |
 
 ## Next step
 
-P1 aceptada e integrada. Siguiente: P2 (entrega robusta) con `plan-team` en el hub (rama vertical `plan/bond-app-deuda-p2`, repo `bond-app`).
+P1 y P2 aceptadas e integradas. Siguiente: P3 (robustez del orquestador y tests, con la guarda de MEDIUM-2 heredada de P2) con `plan-team` en el hub (rama vertical `plan/bond-app-deuda-p3`, repo `bond-app`). Después P4 (pulido visual y de setup, bond-app y bond).
 
 ## Evidence and tracking
 
