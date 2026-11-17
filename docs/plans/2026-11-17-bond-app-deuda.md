@@ -68,12 +68,18 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
   6. M-3 de P7: el fallback de `launchTeam` no ejecuta `bond team` mientras el líder lo está haciendo y `restoreDefaultAgent` no compite con él (guarda o serialización, con test).
   7. `bond`: en el motor `hc`, la confianza heredada sigue la misma regla que la ruta herdr (`!!orchestrator`); `hc()` no parsea stderr como JSON en éxito; el error de `requireHerdr` vuelve a salir antes que el de parseo; `openHc`/`openHcInHub` comparten el cuerpo común. Tests existentes en verde.
 - Actions:
-  - [ ] Confirmar que cada punto sigue vigente; anotar los ya resueltos.
-  - [ ] Implementar los criterios 1–7 con tests.
-  - [ ] `bond-app`: typecheck, `npm test`, `npm run test:ui`, `npm run test:integration` (sandboxes, en serie); `bond`: `bun test`. Registrar resultados reales.
-  - [ ] Presentar evidencia y parar para revisión.
+  - [x] Confirmar que cada punto sigue vigente; anotar los ya resueltos.
+  - [x] Implementar los criterios 1–7 con tests.
+  - [x] `bond-app`: typecheck, `npm test`, `npm run test:ui`, `npm run test:integration` (sandboxes, en serie); `bond`: `bun test`. Registrar resultados reales.
+  - [x] Presentar evidencia y parar para revisión.
 - Verification: en cada worktree, los comandos de arriba en verde; e2e de hub con motor `hc` en verde; sandboxes limpios al acabar.
 - Risks and recovery: el cambio de `teamOpen` afecta al relanzamiento y la recuperación de runs; mantener la ruta `docker exec` como último recurso si `hc` no responde.
+- Deuda que deja (bajos/medios de la revisión, no bloquean):
+  - `CHECK_TEAM_RUNNING_SCRIPT` duplica a mano `isBondTeamArgv` (`hub-session.ts`); los tests cubren la copia TS, no el guion del contenedor. Generarlo desde la función o probar el guion plano.
+  - La guarda solo ve un `bond team` ya en ejecución: queda la carrera del líder que aún no ha hecho `exec` (M-1 r1) y un `bond team status/prompt` fugaz puede retrasar un intento del fallback.
+  - Mocks de `p1-debt.test.ts` detectan la guarda por subcadenas (`node -e`, `/proc`): frágiles.
+  - La rama `bond-team` del binario no existe hoy; solo tiene test unitario.
+  - En `bond`, `--base` afecta ahora también a los worktrees del hub; el campo de motor sigue visible en modo «lista» del tablero.
 
 ### P2: entrega robusta
 
@@ -143,14 +149,14 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
 
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
-| P1 | pending | not_run | pending | none yet |
+| P1 | implemented | passed | accepted (D16; pi r1 rechaza por A-1, r2 acepta sin altos) | rama `plan/bond-app-deuda-p1` integrada por fast-forward: bond `73fd4c7`, bond-app `502ff89`+`7e96390`. bond `bun test` 788/788; bond-app typecheck OK, unit 168/168, ui 47/47, integración 37 + 2 omitidos, sandboxes limpios. Runs `docs/decisions/runs/2026-11-17-kevin-…` y `…-stuart-…` |
 | P2 | pending | not_run | pending | none yet |
 | P3 | pending | not_run | pending | none yet |
 | P4 | pending | not_run | pending | none yet |
 
 ## Next step
 
-Ejecutar P1 de `docs/plans/2026-11-17-bond-app-deuda.md` con `plan-team` en el hub (rama vertical `plan/bond-app-deuda-p1`, repos `bond-app` y `bond`).
+P1 aceptada e integrada. Siguiente: P2 (entrega robusta) con `plan-team` en el hub (rama vertical `plan/bond-app-deuda-p2`, repo `bond-app`).
 
 ## Evidence and tracking
 
