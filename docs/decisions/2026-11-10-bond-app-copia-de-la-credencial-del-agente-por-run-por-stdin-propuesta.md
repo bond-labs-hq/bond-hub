@@ -1,11 +1,11 @@
 ---
 id: "2026-11-10-bond-app-copia-de-la-credencial-del-agente-por-run-por-stdin-propuesta"
 title: "bond-app: copia de la credencial del agente por run, por stdin (propuesta)"
-status: "proposed"
+status: "accepted"
 date: "2026-11-10"
 decided_by: "agent:claude/refino"
-accepted_by: ""
-accepted_via: ""
+accepted_by: "aceptamos la 1"
+accepted_via: "user"
 supersedes: "2026-11-10-bond-app-autenticacion-de-agentes-en-el-contenedor-propuesta"
 superseded_by: ""
 links:
