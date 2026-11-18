@@ -2,7 +2,7 @@
 name: "2026-11-17-bond-app-deuda"
 description: "Cerrar la deuda viva de bond-app y bond que afecta al uso diario, en cuatro fases verificables"
 created_at: "2026-11-17T09:25:34Z"
-has_completed_all_phases: false
+has_completed_all_phases: true
 ---
 
 # Deuda de bond-app: equipo `hc`, entrega, orquestador y pulido
@@ -153,12 +153,18 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
   3. El lanzador comprueba symlinks en los directorios intermedios de las rutas XDG.
   4. `bond`: el wizard expande `~` en la ruta de bond-app; se documenta que con `default_command = "app"` los flags globales sueltos se rechazan; se elimina `process.env.BOND_HOME || CONFIG_DIR`.
 - Actions:
-  - [ ] Confirmar vigencia de cada punto.
-  - [ ] Implementar con tests (`test:ui` y `bun test`).
-  - [ ] `bond-app`: typecheck, `npm test`, `npm run test:ui`, `herdr-app check` de los mods; `bond`: `bun test`. Registrar resultados.
-  - [ ] Presentar evidencia, capturas del tablero, y parar para revisión.
+  - [x] Confirmar vigencia de cada punto.
+  - [x] Implementar con tests (`test:ui` y `bun test`).
+  - [x] `bond-app`: typecheck, `npm test`, `npm run test:ui`, `herdr-app check` de los mods; `bond`: `bun test`. Registrar resultados.
+  - [x] Presentar evidencia, capturas del tablero, y parar para revisión.
 - Verification: suites en verde; capturas del tablero en claro y oscuro; prueba manual del usuario en su ventana.
-- Risks and recovery: no tocar la ventana, configuración ni layout del usuario al probar.
+- Risks and recovery: no tocar la ventana, configuración ni layout del usuario al probar.- Vigencia: la expansión de `~` del wizard es obsoleta: desde bond 1.16.0 (`04aaeae`) el wizard ya no pide la ruta de bond-app (es dependencia directa). Se descarta sin código.
+- Capturas: no se hicieron; no hay display aislado (sin Xvfb) y no se usa la ventana del usuario. Queda la prueba manual del usuario con la próxima release de bond-app.
+- Deuda que deja (revisión pi r1, bajos):
+  - `cleanRepoChips` aún puede dejar sufijos de una letra (`a, b`); la tarjeta sin estado hc muestra `run: running` (inglés en UI en español); el placeholder de columna vacía usa fuente sans y `p(16)` frente a mono y `p-6` del diseño.
+  - La sincronía del filtro de texto entre barra de título y tablero es por timer (~1 s); `FILTER_KEY` está duplicada como literal en los dos mods.
+  - Si `~/.local/share` es un symlink legítimo, el lanzador rechaza instalar aunque se use `--force`: documentar o relajar.
+  - `bond` `test/app.test.mts` depende de que ningún test anterior del proceso cargue `config.mts`.
 
 ## Progress (local plans only)
 
@@ -167,11 +173,11 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
 | P1 | implemented | passed | accepted (D16; pi r1 rechaza por A-1, r2 acepta sin altos) | rama `plan/bond-app-deuda-p1` integrada por fast-forward: bond `73fd4c7`, bond-app `502ff89`+`7e96390`. bond `bun test` 788/788; bond-app typecheck OK, unit 168/168, ui 47/47, integración 37 + 2 omitidos, sandboxes limpios. Runs `docs/decisions/runs/2026-11-17-kevin-…` y `…-stuart-…` |
 | P2 | implemented | passed | accepted (D16; pi r1 acepta sin altos, M-1..M-3 a P3) | bond-app `22c41fe` integrado por fast-forward en `main`. Typecheck OK, unit 183/183, ui 47/47, integración 37 + 2 omitidos, sandboxes limpios. Run `docs/decisions/runs/2026-11-17-kevin-use-the-plan-execute-skill-to-implement-2.md` |
 | P3 | implemented | passed | accepted (D16; pi r1 rechaza por A-1 —índice temporal vacío borraba ficheros trackeados-ignorados—, r2 acepta sin altos) | bond-app `677ad39`, `ec32c5a`, `178515e` integrados por fast-forward en `main`. Typecheck OK (falló en `677ad39` por los fakes, corregido en `ec32c5a`), unit 199/199, ui 47/47, integración 37 + 2 omitidos, e2e del criterio 6 3/3 (y 3/3 de kevin), sandboxes limpios. Runs `docs/decisions/runs/2026-11-17-kevin-use-the-plan-execute-skill-to-implement-3.md` y `…-kevin-review-round-1-of-p3-rejected-full-repor.md` |
-| P4 | pending | not_run | pending | none yet |
+| P4 | implemented | passed | accepted (D16; pi r1 acepta sin altos ni medios) | bond-app `be648fd` y bond `0c72a99` integrados por fast-forward en `main`. bond `bun test` 789/789; bond-app typecheck OK, unit 199/199, ui 49/49, `herdr-app check` de los 6 mods OK. Sin capturas (sin display aislado). Runs `docs/decisions/runs/2026-11-18-kevin-use-the-plan-execute-skill-to-implement.md` y `…-stuart-…` |
 
 ## Next step
 
-P1, P2 y P3 aceptadas e integradas. Siguiente y última: P4 (pulido visual y de setup) con `plan-team` en el hub (rama vertical `plan/bond-app-deuda-p4`, repos `bond-app` y `bond`).
+Plan completado: P1–P4 aceptadas e integradas. Pendiente fuera del plan: release de bond y bond-app (flujo staged) y prueba manual del tablero en la ventana del usuario. La deuda baja anotada en cada fase queda para un plan futuro.
 
 ## Evidence and tracking
 
