@@ -177,7 +177,7 @@ Fuera de este plan: el icono de la ventana (limitación de herdr-app), B-1 de P5
 
 ## Next step
 
-Plan completado: P1–P4 aceptadas e integradas. Pendiente fuera del plan: release de bond y bond-app (flujo staged) y prueba manual del tablero en la ventana del usuario. La deuda baja anotada en cada fase queda para un plan futuro.
+Plan completado: P1–P4 aceptadas e integradas y publicadas el 2026-11-18 en `@jmanuelcorral/bond-app` 0.1.4 (`294aba4`, tag `v0.1.4`) y `@jmanuelcorral/bond` 1.16.4 (`8603120`, tag `v1.16.4`; packaging `56a9b4a`), aprobadas por el usuario en el staging de npm; tap de Homebrew `83c6f9b` verde en macOS arm64, macOS Intel y Ubuntu. Pendiente: prueba manual del tablero en la ventana del usuario. La deuda baja anotada en cada fase queda para un plan futuro.
 
 ## Evidence and tracking
 
