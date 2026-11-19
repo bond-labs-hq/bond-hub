@@ -63,10 +63,10 @@ has_completed_all_phases: false
   5. `/opt/runner-agents` lista agentes instalados, versiones y hash de config.
   6. Idempotente: ejecutarlo dos veces no duplica ni rompe.
 - Actions:
-  - [ ] Verificar paquetes/mecanismos reales de agy y copilot (D-C) y documentarlo en el script.
-  - [ ] Escribir `setup.sh`, `versions.env`, plantillas `credentials.example.env` y `config.example/` (ejemplo provider LAN de pi).
-  - [ ] Tests de unit del script (bash: validaciones, plantillas, parseo) y wiring para `npm test`.
-  - [ ] Presentar evidencia y parar para revisión.
+  - [x] Verificar paquetes/mecanismos reales de agy y copilot (D-C) y documentarlo en el script.
+  - [x] Escribir `setup.sh`, `versions.env`, plantillas `credentials.example.env` y `config.example/` (ejemplo provider LAN de pi).
+  - [x] Tests de unit del script (bash: validaciones, plantillas, parseo) y wiring para `npm test`.
+  - [x] Presentar evidencia y parar para revisión.
 - Verification: `npm run typecheck && npm test`; shellcheck del script; prueba local en contenedor `debian:bookworm-slim`: instalación con y sin `--config`, config inválida rechazada.
 - Risks y recovery: si `azure-cli` no instala limpio en slim, alternativa pipx/documentada; recuperación: el script es aditivo, no toca lo existente.
 
@@ -114,13 +114,13 @@ has_completed_all_phases: false
 
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
-| P1 | pending | not_run | pending | none yet |
+| P1 | implemented | passed | pending | rama `plan/bond-app-runner-image-agentes-p1`, `40bc3bf` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement.md`; verificado en `main`: `npm test` 225/225 (2026-11-19) |
 | P2 | pending | not_run | pending | none yet |
 | P3 | pending | not_run | pending | none yet |
 
 ## Next step
 
-Ejecutar P1 (`runner/setup.sh`) desde un worktree de bond-app sobre `main` @ `1217afc`: es la base de todo (Dockerfile y builder lo consumen) y no tiene dependencias. P2 y P3 encadenan después (no son paralelizables entre sí).
+Revisar y aceptar P1; después P2 (Dockerfile + `image-builder` + `/system/rebuild`), que ya puede consumir `runner/setup.sh` y los pins de `versions.env` (`main` @ `40bc3bf`). Nota para P3 (del informe de P1): `gh auth login --with-token` valida online, así que la prueba con credenciales necesitará un stub de `gh` o token real.
 
 ## Evidence and tracking
 

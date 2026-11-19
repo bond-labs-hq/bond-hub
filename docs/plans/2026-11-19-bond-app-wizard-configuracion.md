@@ -1,0 +1,102 @@
+---
+name: "2026-11-19-bond-app-wizard-configuracion"
+description: "Estado de configuración del orquestador y asistente de primera configuración en la UI: elegir agentes, dejar sus credenciales, conectar GitHub y reconstruir la imagen con la selección; Ajustes muestra y deja editar la configuración existente"
+created_at: "2026-11-19T10:20:00Z"
+has_completed_all_phases: false
+---
+
+# Wizard de configuración y panel «Configuración» permanente
+
+## Source and revision
+
+- Plan identifier: `2026-11-19-bond-app-wizard-configuracion`.
+- Source: petición del usuario (2026-11-19): si hay configuración de bond se muestra y se puede cambiar lo que se necesite; si no, seleccionar los agentes a usar, hacer login con cada uno (dejar su token/PAT), conectar proveedores (GitHub; Azure DevOps más adelante) y reconstruir la imagen con todo ello. «Vamos con el wizard y lo validamos todo».
+- Reviewed revision: bond-app `main` @ `40bc3bf`.
+- Reference repository and branch: `bond-app`, base `main`.
+- Design baseline: plan `docs/plans/2026-11-19-bond-app-runner-image-agentes.md` (P1 implementada: `runner/setup.sh`, `versions.env`, manifiesto `/opt/runner-agents`), `app/mods/bond-settings/main.js` (panel Ajustes: sesión de gh, credenciales por agente, rebuild), `src/server/app.ts` (`/settings/credentials`, `/settings/github`, `/system/rebuild`).
+- Approval: alcance del wizard aprobado por el usuario el 2026-11-19 («vamos con el wizard»), sobre el borrador v2 presentado en la conversación.
+
+## Goal
+
+Al abrir bond-app sin configurar aparece un asistente: elegir agentes → login/credencial de cada uno → conectar GitHub → reconstruir la imagen con los agentes elegidos. Una vez completado, no vuelve a salir; Ajustes muestra la configuración actual (agentes, credenciales, gh, estado de la imagen) y permite editar cualquiera de sus partes y reabrir el asistente.
+
+## Scope and exclusions
+
+- Cambia: orquestador (endpoint de estado de configuración, selección de agentes y marca `setup_done`; `/system/rebuild` con `agents` si el plan de imagen ya lo permite) y UI (`bond-settings`: vista wizard + panel editable; disparador desde `bond-board`).
+- Se mantiene: el panel Ajustes actual como editor de piezas sueltas; inyección de credenciales por stdin (D7/D8); decisiones del plan de imagen (opción A, config horneada, sin volumen de trabajo).
+- Excluido: Azure DevOps en runs (solo credencial guardada cuando exista su almacenamiento — fuera también de este plan si no está), Jira, modelos por agente (el modelo sigue siendo del ticket), cambios en `runner/` (los del plan de imagen).
+
+## Verified context
+
+- `bond-settings` ya tiene: bloque de sesión de gh con `gh auth login --web` en tab de herdr y «Usar mi sesión de gh» (`exec`), diálogo de credencial por agente (`PUT /settings/credentials/{agent}`), y diálogo rebuild (`POST /system/rebuild`).
+- `SUPPORTED_AGENTS` = pi, claude, codex, opencode, copilot, crush, agy; el script de imagen soporta de momento pi, claude, codex, copilot, agy (decisión D-B del plan de imagen) — el wizard ofrece estos cinco.
+- No existe hoy endpoint agregado de «¿está listo el setup?» ni almacén de selección de agentes; `agent_credentials` y `github_credential` sí existen (SQLite).
+- El rebuild con selección de agentes es la P2 del plan de imagen (`ARG AGENTS`): este plan la consume; si aún no está aceptada, el paso 4 del wizard se degrada a «rebuild» plano y lo deja anotado en pantalla.
+
+## Decisions, dependencies, and risks
+
+- D-W1: el wizard vive en `bond-settings` (nueva vista), no un mod nuevo: reutiliza gh, credenciales y rebuild sin duplicar (agente propuesto, usuario aprobó el v2, 2026-11-19).
+- D-W2: el wizard sale una vez (`setup_done` en el orquestador); si algo se desconfigura, Ajustes lo muestra como pendiente y hay botón «Reabrir asistente» siempre visible (usuario, 2026-11-19).
+- D-W3: el wizard ofrece los cinco agentes del script de imagen (pi, claude, codex, copilot, agy); opencode/crush/coding-por-stdin no se eligen aún (coherente con D-B del plan de imagen) (usuario, 2026-11-19).
+- D-W4: el login por agente reutiliza el patrón de gh: abrir el CLI del agente en un tab de herdr cuando exista flujo de login, captura/pegado de la config en el diálogo de credencial existente; sin captura automática por ahora (el pegado ya funciona y evitar leer el home del usuario sin pedido explícito) (agente propuesto en v2, usuario aprobó).
+- Dependencia suave: paso 4 (imagen con agentes elegidos) — duro si se quiere validar el build real: requiere P2 del plan de imagen aceptada. Sin ella, el paso 4 muestra rebuild plano.
+- Riesgo: dos orquestadores/DBs distintas (usuario con `~/.bond-app`) — el estado se guarda en la DB del orquestador, sin tocar ficheros del usuario.
+
+## Phases
+
+### W-P1: Estado de configuración en el orquestador
+
+- Outcome: `GET /api/v1/setup` responde agregado `{ complete, setup_done, agents_selected, agents: [{agent, configured}], github: {configured, login}, image: {present, agents?} }`; `PUT /api/v1/setup` guarda selección de agentes y `setup_done`; sin credenciales ni selección responde `complete: false` con el hueco concreto.
+- Owning repository: bond-app.
+- Dependencies: ninguna (duela con el plan de imagen vía manifiesto si ya existsiera en la imagen instalada).
+- Affected contracts: nuevo par de endpoints `/api/v1/setup`; almacén de clave/valor en settings (tabla nueva o reuso si existe); `/health` y endpoints actuales no cambian.
+- Repos: bond-app.
+- Acceptance criteria:
+  1. Con DB vacía: `complete: false`, `setup_done: false`, todos los agentes `configured: false`.
+  2. Al guardar credencial de un agente o la sesión de gh, el agregado lo refleja sin reiniciar.
+  3. `PUT /setup` valida `agents_selected` (solo los soportados; desconocido → 400) y persiste; `setup_done` solo via PUT explícito.
+  4. Tests unitarios de los dos endpoints y del cálculo de `complete` (cada hueco: gh, cero agentes con credencial, imagen ausente).
+- Actions:
+  - [ ] Implementar almacén y endpoints con validaciones.
+  - [ ] Tests unitarios; suite completa verde.
+  - [ ] Presentar evidencia y parar para revisión.
+- Verification: `npm run typecheck && npm test`; `curl` manual contra el orquestador de desarrollo (sin secretos en log).
+- Risks and recovery: sin migraciones (tabla nueva con `CREATE TABLE IF NOT EXISTS`); recuperación trivial borrando filas de setup.
+
+### W-P2: Wizard en la UI y «Configuración» editable permanente
+
+- Outcome: al cargar el tablero, si `GET /setup` dice `!complete && !setup_done`, se abre el overlay del asistente con 4 pasos (1 agentes, 2 credenciales por agente elegido, 3 GitHub, 4 imagen/rebuild + Finalizar). Al finalizar, `setup_done` y no vuelve a molestar. En Ajustes, panel «Configuración» que muestra el estado (agentes elegidos, con credencial, gh, imagen) con edición de cada pieza y botón «Reabrir asistente».
+- Owning repository: bond-app.
+- Dependencies: W-P1.
+- Affected contracts: vista `view: "wizard"` en `bond-settings` (props `step`), uso de `GET/PUT /setup` desde los mods, disparador en `bond-board` al cargar (una vez por sesión), sin cambios en endpoints.
+- Repos: bond-app.
+- Acceptance criteria:
+  1. `!complete && !setup_done` → overlay del wizard al cargar el tablero; con `setup_done` no aparece; Esc lo cierra sin perder pasos hechos (reabrible desde Ajustes).
+  2. Paso 1: multiselección de los cinco agentes; la selección se ve reflejada en `GET /setup`.
+  3. Paso 2: por cada agente elegido, entrada con estado («sin credencial»/«credencial · fecha») y diálogo de credencial existente; «Finalizar» exige al menos un agente con credencial.
+  4. Paso 3: bloque gh actual funcional tal cual (Iniciar sesión / Usar mi sesión de gh).
+  5. Paso 4: muestra estado de imagen y ofrece rebuild (con selección de agentes si el plan de imagen ya lo soporta; si no, rebuild plano anotado); «Finalizar» hace `PUT /setup {setup_done:true}` y cierra.
+  6. Prueba manual validada con el usuario sobre una DB desechable (`--data-dir` temporal): flujo completo visible y reversible.
+- Actions:
+  - [ ] Implementar la vista wizard y sus pasos reutilizando los componentes de bond-settings.
+  - [ ] Disparador desde bond-board + panel «Configuración» con «Reabrir asistente».
+  - [ ] Tests de spec (`herdr-app check` con estado forzado) y actualización de `mods.test.ts`.
+  - [ ] Validar en vivo con el usuario (DB desechable y luego la suya) y presentar evidencia.
+- Verification: `npm run typecheck && npm test && npm run test:ui`; `herdr-app check` de todos los mods; demostración manual con `bond-app start --data-dir` temporal delante del usuario.
+- Risks and recovery: no romper el layout actual — el wizard es overlay, nunca cambio de layout; si molesta, `setup_done` lo calla y se reabre desde Ajustes.
+
+## Progress (local plans only)
+
+| Phase | Implementation | Verification | Review | Evidence |
+| --- | --- | --- | --- | --- |
+| W-P1 | pending | not_run | pending | none yet |
+| W-P2 | pending | not_run | pending | none yet |
+
+## Next step
+
+Ejecutar W-P1 (backend de estado) — no tiene dependencias y W-P2 lo necesita. En paralelo de revisión, aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`) para que el paso 4 del wizard sea real (build con los agentes elegidos) en la validación final.
+
+## Evidence and tracking
+
+- Decisiones D-W1..D-W4 de este plan en la memoria de decisiones del hub al guardar la aprobación.
+- Ejecución en curso: rama vertical `plan/bond-app-wizard-configuracion-p1` (bond team, hub).
