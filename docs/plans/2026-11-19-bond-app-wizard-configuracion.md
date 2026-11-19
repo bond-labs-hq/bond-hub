@@ -90,11 +90,11 @@ Al abrir bond-app sin configurar aparece un asistente: elegir agentes → login/
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
 | W-P1 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p1`, `40281a9` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-2.md`; verificado en `main`: `npm test` 239/239 (2026-11-19) |
-| W-P2 | pending | not_run | pending | none yet |
+| W-P2 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p2`, `5fde972` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-3.md`; verificado en `main`: typecheck OK, `npm test` 239/239, `test:ui` 53/53 (2026-11-19). Falta validación manual con el usuario (criterio 6) |
 
 ## Next step
 
-Ejecutar W-P2 (wizard en la UI sobre `GET/PUT /setup`, ya en `main` @ `40281a9`). Para que el paso 4 sea real (build con agentes elegidos) hace falta aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`).
+Validación en vivo del wizard con el usuario sobre una DB desechable (criterio 6 de W-P2). Para que el paso 4 sea real (build con agentes elegidos) queda aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`).
 
 ## Evidence and tracking
 
