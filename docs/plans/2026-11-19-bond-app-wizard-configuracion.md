@@ -134,11 +134,11 @@ Al abrir bond-app sin configurar aparece un asistente: elegir agentes → login/
 | W-P1 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p1`, `40281a9` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-2.md`; verificado en `main`: `npm test` 239/239 (2026-11-19) |
 | W-P2 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p2`, `5fde972` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-3.md`; verificado en `main`: typecheck OK, `npm test` 239/239, `test:ui` 53/53 (2026-11-19). Validación en vivo detecta el problema del JSON de pi → W-P3 |
 | W-P3 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p3`, `eec2202` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-4.md`; verificado en `main`: `npm test` 246/246, `test:ui` 54/54, `herdr-app check` 6/6 (2026-11-19). Criterio 5 (validación en vivo con el usuario) pendiente de la demo en curso |
-| W-P4 | pending | not_run | pending | none yet |
+| W-P4 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p4`, `0cc399c` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-5.md`; verificado en `main`: `npm test` 259/259, `test:ui` 55/55, `herdr-app check` 6/6 (2026-11-19). Pendiente validación en vivo del usuario (criterio 5) y del resto del wizard |
 
 ## Next step
 
-Ejecutar W-P4 (multiselector cargado del provider + modelo de sugerencias estilo bond setup) sobre `main` @ `eec2202`, y revalidar con el usuario (criterios 5 de W-P3 y W-P4, demo con stub local de `/v1/models`). Después, aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`) — que además deberá instalar el paquete supi con pin en `runner/setup.sh` para que las sugerencias funcionen en los runs.
+Revalidar el wizard en vivo con el usuario (W-P3 criterio 5 y W-P4 criterio 5) sobre la DB desechable — instalado y recargado con `0cc399c`. Después: aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`), que además deberá instalar el paquete supi (`npm:@mrclrchtr/supi-prompt-suggestions@11.0.1`) en `runner/setup.sh` para que las sugerencias funcionen de verdad en los runs.
 
 ## Evidence and tracking
 
