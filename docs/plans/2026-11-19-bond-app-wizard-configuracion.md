@@ -25,6 +25,7 @@ Al abrir bond-app sin configurar aparece un asistente: elegir agentes → login/
 - Cambia: orquestador (endpoint de estado de configuración, selección de agentes y marca `setup_done`; `/system/rebuild` con `agents` si el plan de imagen ya lo permite) y UI (`bond-settings`: vista wizard + panel editable; disparador desde `bond-board`).
 - Se mantiene: el panel Ajustes actual como editor de piezas sueltas; inyección de credenciales por stdin (D7/D8); decisiones del plan de imagen (opción A, config horneada, sin volumen de trabajo).
 - Excluido: Azure DevOps en runs (solo credencial guardada cuando exista su almacenamiento — fuera también de este plan si no está), Jira, modelos por agente (el modelo sigue siendo del ticket), cambios en `runner/` (los del plan de imagen).
+- Añadido tras la validación en vivo del usuario (2026-11-19): fase W-P3, constructor de providers de pi en el paso 2 (decisión `2026-11-19-el-wizard-construye-providers-de-pi…`).
 
 ## Verified context
 
@@ -85,16 +86,37 @@ Al abrir bond-app sin configurar aparece un asistente: elegir agentes → login/
 - Verification: `npm run typecheck && npm test && npm run test:ui`; `herdr-app check` de todos los mods; demostración manual con `bond-app start --data-dir` temporal delante del usuario.
 - Risks and recovery: no romper el layout actual — el wizard es overlay, nunca cambio de layout; si molesta, `setup_done` lo calla y se reabre desde Ajustes.
 
+### W-P3: Constructor de providers de pi en el paso 2 del wizard
+
+- Outcome: en el paso 2, la entrada de pi ofrece «modelo local / OpenAI-compatible» con cuatro campos — nombre del provider, base URL, API key (opcional) y modelos (ids, uno por línea) — y el wizard construye la entrada `providers.<nombre>` de `models.json` (`api: "openai-completions"`, `cost` a 0, `input: ["text","image"]`, `contextWindow` 131072, `maxTokens` 8192) y la guarda con `PUT /settings/credentials/pi`. Se conserva un «modo avanzado» con el pegado del JSON completo. Validación de campos: nombre sin espacios, URL http(s) (se sugiere `/v1` si falta), al menos un modelo.
+- Owning repository: bond-app.
+- Dependencies: W-P1, W-P2.
+- Affected contracts: sin cambios de API (el builder produce el documento que ya acepta `PUT /settings/credentials/pi`); solo UI de `bond-settings` y helpers.
+- Repos: bond-app.
+- Acceptance criteria:
+  1. Con nombre+URL+un modelo se guarda un `models.json` válido cuyo provider coincide con el esquema de pi (comprobado parseando el documento enviado).
+  2. API key vacía → campo `apiKey` ausente del JSON, no vacío.
+  3. Varios modelos por línea → todos en `models[]`.
+  4. El modo avanzado sigue permitiendo pegar JSON completo y sigue rechazando JSON inválido.
+  5. Validación en vivo del usuario con un provider LAN real o fingido (URL inalcanzable vale: se guarda sin llamar a la red).
+- Actions:
+  - [ ] Implementar el formulario y el builder en bond-settings (paso 2 del wizard y panel Configuración).
+  - [ ] Tests de spec con estado forzado; suite verde.
+  - [ ] Validar en vivo con el usuario y presentar evidencia.
+- Verification: `npm run typecheck && npm test && npm run test:ui`; `herdr-app check` de todos los mods; demo manual sobre la DB desechable.
+- Risks and recovery: el esquema de pi puede crecer; el builder emite solo el mínimo estable y el modo avanzado cubre el resto.
+
 ## Progress (local plans only)
 
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
 | W-P1 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p1`, `40281a9` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-2.md`; verificado en `main`: `npm test` 239/239 (2026-11-19) |
-| W-P2 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p2`, `5fde972` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-3.md`; verificado en `main`: typecheck OK, `npm test` 239/239, `test:ui` 53/53 (2026-11-19). Falta validación manual con el usuario (criterio 6) |
+| W-P2 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p2`, `5fde972` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-3.md`; verificado en `main`: typecheck OK, `npm test` 239/239, `test:ui` 53/53 (2026-11-19). Validación en vivo detecta el problema del JSON de pi → W-P3 |
+| W-P3 | pending | not_run | pending | none yet |
 
 ## Next step
 
-Validación en vivo del wizard con el usuario sobre una DB desechable (criterio 6 de W-P2). Para que el paso 4 sea real (build con agentes elegidos) queda aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`).
+Ejecutar W-P3 (constructor de providers de pi) y revalidar el wizard en vivo con el usuario sobre la DB desechable. Para que el paso 4 sea real (build con agentes elegidos) queda aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`).
 
 ## Evidence and tracking
 
