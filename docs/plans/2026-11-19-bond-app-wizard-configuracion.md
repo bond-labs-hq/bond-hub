@@ -112,11 +112,11 @@ Al abrir bond-app sin configurar aparece un asistente: elegir agentes → login/
 | --- | --- | --- | --- | --- |
 | W-P1 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p1`, `40281a9` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-2.md`; verificado en `main`: `npm test` 239/239 (2026-11-19) |
 | W-P2 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p2`, `5fde972` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-3.md`; verificado en `main`: typecheck OK, `npm test` 239/239, `test:ui` 53/53 (2026-11-19). Validación en vivo detecta el problema del JSON de pi → W-P3 |
-| W-P3 | pending | not_run | pending | none yet |
+| W-P3 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p3`, `eec2202` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-4.md`; verificado en `main`: `npm test` 246/246, `test:ui` 54/54, `herdr-app check` 6/6 (2026-11-19). Criterio 5 (validación en vivo con el usuario) pendiente de la demo en curso |
 
 ## Next step
 
-Ejecutar W-P3 (constructor de providers de pi) y revalidar el wizard en vivo con el usuario sobre la DB desechable. Para que el paso 4 sea real (build con agentes elegidos) queda aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`).
+Criterio 5 de W-P3: validar el wizard en vivo con el usuario sobre la DB desechable (instalado y recargado con `eec2202`). Después, aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`) para que el paso 4 del wizard haga un build real con los agentes elegidos.
 
 ## Evidence and tracking
 
