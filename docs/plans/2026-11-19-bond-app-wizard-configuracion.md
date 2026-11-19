@@ -106,6 +106,27 @@ Al abrir bond-app sin configurar aparece un asistente: elegir agentes → login/
 - Verification: `npm run typecheck && npm test && npm run test:ui`; `herdr-app check` de todos los mods; demo manual sobre la DB desechable.
 - Risks and recovery: el esquema de pi puede crecer; el builder emite solo el mínimo estable y el modo avanzado cubre el resto.
 
+### W-P4: Multiselector de modelos cargado del provider y modelo de sugerencias
+
+- Outcome: en el formulario de pi, al indicar la base URL el orquestador lista los modelos del provider (`POST /api/v1/setup/models` con `base_url` y `api_key` opcional: proxy `GET {base}/models`, timeout ~5 s, respuesta `{models: string[]}` saneada; la clave nunca al log) y el wizard muestra una lista con checkboxes (estado cargando; si falla la red, aviso y se puede escribir a mano). Entre los modelos marcados, uno puede elegirse «para sugerencias» —propuesto por heurística (free → nombre barato tipo flash/mini/small/nano/0.6b → primero)— con opción «sin sugerencias». La elección viaja en `PUT /api/v1/setup` (`suggestions_model`) y el orquestador la aplica por run escribiendo `~/.pi/agent/supi/config.json` (`promptSuggestions.model`) junto al `models.json`.
+- Owning repository: bond-app.
+- Dependencies: W-P3.
+- Affected contracts: `POST /api/v1/setup/models` (nuevo), `PUT /api/v1/setup` acepta `suggestions_model` (string o null, debe estar entre los del provider — validación laxa: se guarda y se ignora si luego no existe), inyección por run de supi config. La instalación del paquete supi (`npm:@mrclrchtr/supi-prompt-suggestions@11.0.1`) corresponde a `runner/setup.sh` — se anota para la P2 del plan de imagen, no se toca aquí.
+- Repos: bond-app.
+- Acceptance criteria:
+  1. Con una URL alcanzable (endpoint falso local con lista), el multiselector muestra los ids; con URL inalcanzable, aviso y entrada manual sigue operativa.
+  2. Solo se construyen en el `models.json` los modelos marcados.
+  3. La heurística propone un modelo pequeño cuando lo hay; «sin sugerencias» guarda null.
+  4. `suggestions_model` persiste en `GET /setup` y el run inyecta `supi/config.json` con ese modelo (test unit de la inyección con mapeo de credenciales).
+  5. Validación en vivo del usuario con un provider real o un stub local.
+- Actions:
+  - [ ] Endpoint proxy de lista de modelos con timeout y saneado.
+  - [ ] Multiselector + selección de sugerencias en el formulario de pi.
+  - [ ] Persistencia (`setup` state) e inyección supi por run; tests de todo; suite verde.
+  - [ ] Validar en vivo con el usuario y presentar evidencia.
+- Verification: `npm run typecheck && npm test && npm run test:ui`; `herdr-app check` de todos los mods; stub local de `/v1/models` para la demo.
+- Risks and recovery: providers sin endpoint `/models` → siempre queda la entrada manual; el paquete supi puede no estar en la imagen hasta la P2 del plan de imagen (sugerencias inactivas aunque el config exista — se avisa en el paso 2).
+
 ## Progress (local plans only)
 
 | Phase | Implementation | Verification | Review | Evidence |
@@ -113,10 +134,11 @@ Al abrir bond-app sin configurar aparece un asistente: elegir agentes → login/
 | W-P1 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p1`, `40281a9` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-2.md`; verificado en `main`: `npm test` 239/239 (2026-11-19) |
 | W-P2 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p2`, `5fde972` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-3.md`; verificado en `main`: typecheck OK, `npm test` 239/239, `test:ui` 53/53 (2026-11-19). Validación en vivo detecta el problema del JSON de pi → W-P3 |
 | W-P3 | implemented | passed | pending | rama `plan/bond-app-wizard-configuracion-p3`, `eec2202` en bond-app `main`; run `docs/decisions/runs/2026-11-19-kevin-use-the-plan-execute-skill-to-implement-4.md`; verificado en `main`: `npm test` 246/246, `test:ui` 54/54, `herdr-app check` 6/6 (2026-11-19). Criterio 5 (validación en vivo con el usuario) pendiente de la demo en curso |
+| W-P4 | pending | not_run | pending | none yet |
 
 ## Next step
 
-Criterio 5 de W-P3: validar el wizard en vivo con el usuario sobre la DB desechable (instalado y recargado con `eec2202`). Después, aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`) para que el paso 4 del wizard haga un build real con los agentes elegidos.
+Ejecutar W-P4 (multiselector cargado del provider + modelo de sugerencias estilo bond setup) sobre `main` @ `eec2202`, y revalidar con el usuario (criterios 5 de W-P3 y W-P4, demo con stub local de `/v1/models`). Después, aceptar P2 del plan de imagen (`docs/plans/2026-11-19-bond-app-runner-image-agentes.md`) — que además deberá instalar el paquete supi con pin en `runner/setup.sh` para que las sugerencias funcionen en los runs.
 
 ## Evidence and tracking
 
