@@ -2,7 +2,7 @@
 name: "2026-11-20-bond-app-consola-y-agentes"
 description: "La consola del modo sesión ocupa el viewport y el panel de Agentes siempre muestra al menos el orquestador del run"
 created_at: "2026-11-20T07:00:00Z"
-has_completed_all_phases: false
+has_completed_all_phases: true
 ---
 
 # Consola maximizada y panel de Agentes con orquestador
@@ -30,7 +30,7 @@ Al abrir una sesión desde el tablero, la terminal de la sesión ocupa practical
 - Hecho (observado): el modo sesión pide `layout.resize {id:"board", px:38}` y herdr-app 0.1.16 responde `ok:true` sin aplicar el cambio en nodos anidados (columna `work` dentro de la fila `body`); probado también por CLI (`px` y `weight`). Sí respeta resize un hijo directo de `root` (`titlebar`). El feedback a herdr-app ya está drafted; no se puede contar con él.
 - Hecho: el run `[UI-05]` (waiting) corre en el contenedor con imagen `bond-app-runner:p5` (sin bond ≥1.16.4): el probe del launcher cae a pi pelado por diseño (D-G). No es un bug: un run viejo no cambia de imagen; los runs nuevos sobre `p6` sí arrancan `bond tui` (evidencia P5). Hay que documentarlo en el README del runner (P3 del plan de imagen) —no es fase nueva.
 - Hecho: el panel de Agentes (`bond-agents`) se alimenta de `GET /runs/:id/team-status` (estado del equipo bond team dentro del contenedor). Un run en modo solo no tiene equipo → «Sin equipo de agentes activo» pese a haber un agente vivo. hc ya clasifica `agent: bond` / `agent: pi` con estado (evidencia P4/P5), así que la información existe.
-- Hipótesis a validar en P1: aplanar el layout (board y console hijos directos de `root`, con agents/settings donde estén) o encontrar la forma que herdr sí respeta. Si nada funciona desde bond-app, P1 se declara blocked con la evidencia del bug de herdr-app y el workaround manual documentado.
+- Resuelto en P1 (kevin, 2026-11-20): NO era bug de herdr-app. El layout declaraba `min: 240` en `board` y el `resize px:38` se acotaba a ese mínimo (por eso `titlebar`, sin `min`, sí respondía). Con `min: 38` el resize anidado funciona. El feedback drafted a herdr-app se retiró con una corrección.
 
 ## Decisions, dependencies, and risks
 
@@ -83,12 +83,12 @@ Al abrir una sesión desde el tablero, la terminal de la sesión ocupa practical
 
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
-| P1 | pending | not_run | pending | none yet |
-| P2 | pending | not_run | pending | none yet |
+| P1 | implemented (e15c754, integrado en main por ff) | passed (checks del coordinator + usuario en vivo: «se ve la consola ocupando la mayoría del view») | accepted | main@64e9a65; captura del usuario 2026-11-20 |
+| P2 | implemented (64e9a65, integrado) | passed (checks + team-status en vivo del run [UI-05] mostrando «orquestador/pi/en espera») | accepted | main@64e9a65 |
 
 ## Next step
 
-Aprobar el plan y commitear la base (pendientes de bond-app + este plan en el hub); luego lanzar P1 con un agy (`bond team plan/bond-app-consola-y-agentes-p1 --repos bond-app`) y después P2 (en el hub solo puede haber una rama vertical abierta a la vez).
+Plan cerrado: rama integrada en main (64e9a65), `bond team clean` hecho (rama conservada, se puede borrar), demo redeployada con el código nuevo. Pendiente opcional: comprobar el panel de Agentes con un run nuevo en imagen `p6` (bond TUI) — el caso pelado (p5) ya está verificado.
 
 ## Evidence and tracking
 
