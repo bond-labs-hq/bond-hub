@@ -96,6 +96,23 @@ Sin tocar el modelo de sugerencias, el setup tiene un «modelo de trabajo por de
 - Verification: demo en vivo: wizard guarda `models`; «Nuevo ticket» con pi muestra «(por defecto — llamaswap/halogen-npu/flash-halogen)» + lista; crear con default y con modelo explícito y comprobar argv del run.
 - Risks: setups anteriores al fix no tienen `pi_models` → fallback input libre; sin migración.
 
+### P4: Bondificación automática de repos en el run (D-U) — RAMA NUEVA p4
+
+- Outcome: si el repo clonado de un run no está bondificado (no existe `.bond/bond.toml`), el orquestador ejecuta en el contenedor `bond init --yes --agents <agente>` antes de lanzar al agente, commitea el resultado como commit propio «chore: bond init» en la rama de feature, y el lanzador usa `bond tui` (con statusbar de bond). Cada ticket trae un toggle «Bondificar el repo si no lo está» marcado por defecto; desactivado, el run se comporta como hoy. Si algo falla, el run sigue exactamente como hoy (sondeo → lanzador pelado).
+- Owning repository: bond-app.
+- Dependencies: P5 del plan de imagen (launcher bond tui + probe, ya en main).
+- Affected contracts: flujo de arranque de run en `src/core/orchestrator.ts` (nuevo paso entre la preparación del repo y `resolveAgentCommand`); campo nuevo `bondify` (boolean, defecto `true`) en ticket/`POST /tickets` y validación; checkbox en el diálogo «Nuevo ticket» de `bond-board`; comportamiento observable del PR primer commit.
+- Acceptance criteria:
+  - [ ] Ticket gana `bondify: boolean` (defecto `true` si el cliente no lo manda); `POST /tickets` lo acepta (`false` explícito lo apaga) y se lista con el ticket.
+  - [ ] Diálogo «Nuevo ticket»: checkbox «Bondificar el repo si no lo está (bond init + commit propio)», marcado por defecto, junto al de llevar el cuerpo del issue; manda `bondify` en el create.
+  - [ ] Nuevo paso (`bondifyRepo` o similar): solo con `runnerLauncher === 'bond'` y `ticket.bondify !== false`; sondea `command -v bond` y `[ ! -f /workspace/repo/.bond/bond.toml ]` dentro del contenedor; si procede, `bond init --yes --agents <ticket.agent>` (el runner ya tiene `bond setup` hecho en la imagen, D-H), `git add -A` del resultado y commit `-m "chore: bond init"` con identidad local `-c user.name=bond-app -c user.email=bond-app@localhost`; registra un `agentEvent`/evento del run con lo que hizo.
+  - [ ] Si el repo ya tiene `.bond/bond.toml`, no toca nada. Si `bond init` o el commit fallan, log y continúa (probe de `resolveAgentCommand` decide como hoy); nunca bloquea ni invalida el run.
+  - [ ] El paso ocurre tras el clone/creación de rama y antes de `startTerminal`/`resolveAgentCommand`, así el probe ya ve `bond.toml` y lanza `bond tui`.
+  - [ ] Verificar en vivo que pi carga las Bond Extensions del repo recién bondificado (confianza de proyecto de pi): si pidiera confiar, asegurar la confianza desde el paso de bondificación (trust de pi no interactivo) y dejarlo cubierto con test.
+  - [ ] Tests unitarios del paso (ya bondificado, bond ausente, init fallido → sin commit, `bondify: false` → no ejecuta el sondeo) y `npm test`/`test:ui` en verde.
+- Verification: e2e demo: crear repo sandbox sin bond, ticket contra él → primer commit del run «chore: bond init», argv `bond tui --agent pi`, pie de bond visible (`hc read`), PR incluye la bondificación; con «Bondificar» desmarcado, argv pelado y sin commit. Repo ya bondificado (sandbox-2): comportamiento idéntico a hoy.
+- Risks: bond init escribe AGENTS.md si no existe (contenido genérico que el agente puede completar); el commit viaja al PR del usuario (deseado: la bondificación persiste); si el repo del usuario tiene hooks que bloquean el commit, se cae al pelado sin más.
+
 ## Progress (local plans only)
 
 | Phase | Implementation | Verification | Review | Evidence |
