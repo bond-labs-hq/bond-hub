@@ -102,6 +102,7 @@ Sin tocar el modelo de sugerencias, el setup tiene un «modelo de trabajo por de
 | --- | --- | --- | --- | --- |
 | P1 | implemented (4303cf3, integrado en main c42e78a) | passed (2026-11-20: 294/294 unit, 56/56 UI, checks; en vivo: demo con default_model=flash-halogen y run `run-20261120T110411-1ee44e` de ticket sin modelo arranca con `--model llamaswap/halogen-npu/flash-halogen`) | pending (usuario validando) | capturas /tmp/m1-m2-validacion.png; argv hc get |
 | P2 | implemented (c42e78a, integrado) | passed (ídem de tests; botón «⋯» visible en captura) | pending (usuario validando) | ídem |
+| P3 | implemented (de3ad20, integrado en main) | passed (2026-11-20: 296/296 unit, 56/56 UI, checks de bond-board y bond-settings; GET /setup devuelve models) | pending (usuario validando) | demo con models sembrados; captura /tmp/p3-board.png |
 
 Nota P2 (post-revisión): bug encontrado al validar — los diálogos abiertos desde el menú «⋯» nacían zombis (closeOverlay+openOverlay en el mismo clic); reparado en main `830a207` (decisión D-T).
 
