@@ -1,0 +1,93 @@
+---
+name: "2026-11-20-bond-app-modelo-defecto-y-borrado"
+description: "Modelo de trabajo por defecto para pi en la configuración, y borrado de tickets accesible desde la tarjeta"
+created_at: "2026-11-20T09:40:00Z"
+has_completed_all_phases: false
+---
+
+# Modelo por defecto de pi y borrado de tickets accesible
+
+## Source and revision
+
+- Plan identifier: `bond-app-modelo-defecto-y-borrado`.
+- Source: petición del usuario (2026-11-20): `qwen3.5-2b` (sin tools) debe quedar solo para sugerencias; falta en la config poder señalar el modelo por defecto de pi; y de los tickets en ERROR no se puede borrar.
+- Reviewed revision: bond-app `main` `447f91b`.
+- Approval: usuario «venga y pon a agy a currar en ese plan» (2026-11-20).
+
+## Goal
+
+Sin tocar el modelo de sugerencias, el setup tiene un «modelo de trabajo por defecto» para pi que se elige en el wizard, se edita en Ajustes y se inyecta al lanzar runs cuyo ticket no especifique modelo. Además, cada tarjeta del tablero tiene un botón visible «⋯» que abre el menú de la tarjeta, desde el que se puede borrar un ticket en ERROR.
+
+## Scope and exclusions
+
+- Cambia: selección de setup (`default_model`), wizard (paso de modelos), panel Configuración de `bond-settings`, lanzamiento de runs en el orquestador, tarjetas de `bond-board`.
+- Se conserva: `suggestions_model` y su heurística; el modelo del ticket si se fija explícitamente manda sobre el default; clic derecho sigue abriendo el menú.
+- Excluido: reconstruir la imagen (la inyección es por argv en el lanzador), borrar ramas, Jira.
+
+## Verified context
+
+- Hecho: el dialog de nuevo ticket no manda `model` → ticket con `model: null` (ticket-repo `input.model || null`) y pi cae al modelo horneado del provider (el primero de la lista, `qwen3.5-2b`, sin tools: run [P5] agotó timeout así).
+- Hecho: el menú de tarjeta («Borrar ticket…», ítem sin condición en `renderCardMenu`) solo se abre con `on_mouse_down("right")` en la tarjeta; nada lo sugiere visualmente. `deleteTicket` y `DELETE /tickets/:id` funcionan (verificado por API sobre un ticket en failed).
+- Hecho: `suggestions_model` vive en la selección del setup (GET/PUT `/setup`) y el panel Configuración de `bond-settings` ya tiene UI de edición; el lanzador pasa `--model ticket.model` solo si el ticket lo tiene (orchestrator ~2134/2936).
+
+## Decisions, dependencies, and risks
+
+- D-M1 (con el plan, usuario 2026-11-20): `default_model` se pide en el wizard solo si `pi` está entre los agentes elegidos; es editable después en Ajustes. (proposed→aceptada al aprobar el plan)
+- D-M2 (con el plan): la inyección del default es en el lanzador (argv `--model`), no horneada en la imagen: cambiar el default no exige rebuild.
+- Riesgo: tocar el argv del lanzador toca también el modo hub; los tests del launcher (launcher-bond.test.ts) deben cubrir la regresión.
+
+## Phases
+
+### P1: Modelo de trabajo por defecto de pi
+
+- Outcome: en un setup con pi, el wizard y Ajustes permiten elegir «modelo de trabajo por defecto»; un run de un ticket sin modelo arranca pi con ese modelo; sugerencias sigue con el suyo.
+- Owning repository: bond-app.
+- Dependencies: ninguna.
+- Affected contracts: GET/PUT `/setup` (campo `default_model` en la selección); argv del lanzador para `agent: pi` sin modelo en el ticket.
+- Repos: bond-app.
+- Acceptance criteria:
+  - [ ] `PUT /setup {default_model}` guarda y `GET /setup` devuelve; valida cadena `provider/model`-como-suggestions o null; solo tiene sentido con pi (ignorable sin él).
+  - [ ] Wizard: selector de modelo por defecto (mismo listado de modelos del provider que sugerencias) visible solo con pi seleccionado; pre-selección razonable (primero con tools si se puede, si no primero).
+  - [ ] Ajustes: editable junto al de sugerencias.
+  - [ ] Lanzador: ticket sin `model` y agente `pi` → `--model <default_model>`; ticket con modelo explícito → el del ticket; sin default configurado → comportamiento actual.
+  - [ ] Dialog de nuevo ticket: campo modelo opcional con placeholder «por defecto».
+  - [ ] Tests unit (setup api, argv lanzador incluyendo hub) y UI pasan.
+- Actions:
+  - [ ] Implementar campo en `setup.ts`/settings-repo, rutas `/setup`, orquestador (puntos de argv ~2134, ~2936 y hub si aplica), wizard y `bond-settings`.
+  - [ ] Tests unitarios y UI; nota en README wizard si procede.
+- Verification: `npm test`, `npm run test:ui`; en la demo: PUT default a `llamaswap/halogen-npu/flash-halogen`, lanzar run sin modelo y verificar `hc get` argv lo incluye.
+- Risks and recovery: si un default inválido rompe el arranque de pi, el run falla igual que hoy con modelo malo; sin migración de datos (campo ausente = comportamiento actual).
+
+### P2: Menú de tarjeta accesible (⋯) y borrado de tickets en ERROR
+
+- Outcome: cada tarjeta muestra un botón «⋯» que abre el menú existente (incluido «Borrar ticket…»); borrar un ticket en ERROR lo quita del tablero con confirmación.
+- Owning repository: bond-app.
+- Dependencies: ninguna.
+- Affected contracts: UI de tarjeta de `bond-board` (botón nuevo `card-menu-btn-<id>`); sin cambios de API.
+- Repos: bond-app.
+- Acceptance criteria:
+  - [ ] «⋯» visible en la tarjeta (cabecera o pie, sin romper el layout actual); clic abre `bond-card-menu`; el clic en «⋯» no abre la sesión ni lanza.
+  - [ ] Desde un ticket en ERROR: «Borrar ticket…» → diálogo de confirmación → la tarjeta desaparece (polling lo confirma).
+  - [ ] Clic derecho sigue abriendo el menú.
+  - [ ] `npm run test:ui` cubre el botón; `herdr-app check app/mods/bond-board` pasa.
+- Actions:
+  - [ ] Añadir el botón a la tarjeta con `stop_propagation` y `openCardMenu`.
+  - [ ] Test UI de la cadena/id nuevo.
+- Verification: demo en vivo: borrar un ticket failed por la UI; captura.
+- Risks: ninguno estructural; cuidado con el hover/click del pie que ya dice «Haz clic para…».
+
+## Progress (local plans only)
+
+| Phase | Implementation | Verification | Review | Evidence |
+| --- | --- | --- | --- | --- |
+| P1 | pending | not_run | pending | none yet |
+| P2 | pending | not_run | pending | none yet |
+
+## Next step
+
+Con el OK del reparto: rama vertical `plan/bond-app-modelo-defecto-y-borrado-p1` en bond-app con un agy para P1; luego P2 en su rama (el hub solo permite una rama vertical abierta a la vez).
+
+## Evidence and tracking
+
+- Demo: API 127.0.0.1:3000 (data-dir /tmp/bond-wizard-demo), imagen `bond-app-runner:p6`.
+- El `[UI-05]` errordo ya fue borrado por API durante el diagnóstico; `[P5]` failed queda como caso de prueba de borrado por UI.
