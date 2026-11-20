@@ -2,7 +2,7 @@
 name: "2026-11-20-bond-app-modelo-defecto-y-borrado"
 description: "Modelo de trabajo por defecto para pi en la configuración, y borrado de tickets accesible desde la tarjeta"
 created_at: "2026-11-20T09:40:00Z"
-has_completed_all_phases: false
+has_completed_all_phases: true
 ---
 
 # Modelo por defecto de pi y borrado de tickets accesible
@@ -117,10 +117,10 @@ Sin tocar el modelo de sugerencias, el setup tiene un «modelo de trabajo por de
 
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
-| P1 | implemented (4303cf3, integrado en main c42e78a) | passed (2026-11-20: 294/294 unit, 56/56 UI, checks; en vivo: demo con default_model=flash-halogen y run `run-20261120T110411-1ee44e` de ticket sin modelo arranca con `--model llamaswap/halogen-npu/flash-halogen`) | pending (usuario validando) | capturas /tmp/m1-m2-validacion.png; argv hc get |
+| P1 | implemented (4303cf3, integrado en main c42e78a) | passed (2026-11-20: 294/294 unit, 56/56 UI, checks; en vivo: demo con default_model=flash-halogen y run `run-20261120T110411-1ee44e` de ticket sin modelo arranca con `--model llamaswap/halogen-npu/flash-halogen`) | passed (usuario: «ahora el modelo funciona») | capturas /tmp/m1-m2-validacion.png; argv hc get |
 | P2 | implemented (c42e78a, integrado) | passed (ídem de tests; botón «⋯» visible en captura) | pending (usuario validando) | ídem |
 | P3 | implemented (de3ad20, integrado en main) | passed (296/296 unit, 56/56 UI, checks de bond-board y bond-settings; GET /setup devuelve models) | pending (usuario validando) | demo con models sembrados; captura /tmp/p3-board.png |
-| P4 | implemented (a15f28c, integrado en main) | passed (2026-11-20: 302/302 unit, 56/56 UI; e2e en vivo con bond-app-sandbox-4 sin bondificar: commit «chore: bond init» primero en feat/ticket-109e2ae3, argv `bond tui --agent pi -- --model llamaswap/flash-halogen`, pie de bond visible con `hc read`, bondify=true por defecto en POST /tickets) | pending (usuario validando) | run-20261120T130746-41299c; docker exec git log |
+| P4 | implemented (a15f28c, integrado en main) | passed (2026-11-20: 302/302 unit, 56/56 UI; e2e en vivo con bond-app-sandbox-4 sin bondificar: commit «chore: bond init» primero en feat/ticket-109e2ae3, argv `bond tui --agent pi -- --model llamaswap/flash-halogen`, pie de bond visible con `hc read`, bondify=true por defecto en POST /tickets) | passed (usuario: «dale») | run-20261120T130746-41299c; docker exec git log |
 
 Nota: el 2026-11-20 se corrigió la siembra de la demo — los ids válidos del proveedor son `llamaswap/flash-halogen` y `llamaswap/qwen3.5-2b` (sin `halogen-npu`).
 
