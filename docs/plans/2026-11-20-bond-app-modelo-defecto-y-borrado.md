@@ -76,12 +76,34 @@ Sin tocar el modelo de sugerencias, el setup tiene un «modelo de trabajo por de
 - Verification: demo en vivo: borrar un ticket failed por la UI; captura.
 - Risks: ninguno estructural; cuidado con el hover/click del pie que ya dice «Haz clic para…».
 
+### P3: Selector de modelo por agente en «Nuevo ticket»
+
+- Outcome: en el diálogo «Nuevo ticket», al elegir un agente el campo «Modelo» pasa a ser un selector con los modelos configurados de ese agente, con «(por defecto)» como primera opción preseleccionada; hoy es un campo de texto libre y no se puede elegir el default.
+- Owning repository: bond-app.
+- Dependencies: P1 (default_model en la selección del setup).
+- Affected contracts: `PUT/GET /api/v1/setup` gana `models: string[]` (ids completos `provider/id` de los modelos marcados del wizard para pi); diálogo create de `bond-board`; wizard de `bond-settings` al guardar.
+- Acceptance criteria:
+  - [ ] El wizard envía en `PUT /setup` la lista de modelos marcados de pi (`models`) junto a `default_model`; `GET /setup` la devuelve (`models`, `[]` si nunca se guardó). Se persiste en settings-repo (`pi_models`), nunca claves.
+  - [ ] Diálogo «Nuevo ticket»: con agente `pi`, campo «Modelo» como selector de una sola opción: primero «(por defecto — <default_model>)», luego los `models` del setup; si la lista viene vacía, se mantiene el input libre actual como fallback.
+  - [ ] Con agente distinto de pi (D-D: el modelo solo aplica a pi), el campo «Modelo» se oculta y no se envía.
+  - [ ] Crear con «(por defecto)» → `ticket.model = null` (el lanzador inyecta el default, ya implementado en P1); elegir un modelo de la lista → `ticket.model = provider/id`.
+  - [ ] `npm test`, `npm run test:ui` y `herdr-app check app/mods/bond-board app/mods/bond-settings` pasan.
+- Actions:
+  - [ ] settings-repo: clave `pi_models` (JSON, tolerante a dato corrupto = `[]`); ruta `/setup` (PUT acepta `models` string[], sanitize; GET la incluye).
+  - [ ] Wizard (`bond-settings`): incluir `models` en el PUT donde ya manda `default_model`; precargar de `GET /setup` al abrir.
+  - [ ] `bond-board` create: al init del view hacer `GET /setup` (spawn ya existe), render del selector, cambio de agente oculta/muestra; el submit manda `model: null` o el id elegido.
+  - [ ] Tests: setup-api (acepta/valida `models`), settings-repo, UI del selector en create.
+- Verification: demo en vivo: wizard guarda `models`; «Nuevo ticket» con pi muestra «(por defecto — llamaswap/halogen-npu/flash-halogen)» + lista; crear con default y con modelo explícito y comprobar argv del run.
+- Risks: setups anteriores al fix no tienen `pi_models` → fallback input libre; sin migración.
+
 ## Progress (local plans only)
 
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
 | P1 | implemented (4303cf3, integrado en main c42e78a) | passed (2026-11-20: 294/294 unit, 56/56 UI, checks; en vivo: demo con default_model=flash-halogen y run `run-20261120T110411-1ee44e` de ticket sin modelo arranca con `--model llamaswap/halogen-npu/flash-halogen`) | pending (usuario validando) | capturas /tmp/m1-m2-validacion.png; argv hc get |
 | P2 | implemented (c42e78a, integrado) | passed (ídem de tests; botón «⋯» visible en captura) | pending (usuario validando) | ídem |
+
+Nota P2 (post-revisión): bug encontrado al validar — los diálogos abiertos desde el menú «⋯» nacían zombis (closeOverlay+openOverlay en el mismo clic); reparado en main `830a207` (decisión D-T).
 
 ## Next step
 
