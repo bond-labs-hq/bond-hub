@@ -80,12 +80,12 @@ Sin tocar el modelo de sugerencias, el setup tiene un «modelo de trabajo por de
 
 | Phase | Implementation | Verification | Review | Evidence |
 | --- | --- | --- | --- | --- |
-| P1 | pending | not_run | pending | none yet |
-| P2 | pending | not_run | pending | none yet |
+| P1 | implemented (4303cf3, integrado en main c42e78a) | passed (2026-11-20: 294/294 unit, 56/56 UI, checks; en vivo: demo con default_model=flash-halogen y run `run-20261120T110411-1ee44e` de ticket sin modelo arranca con `--model llamaswap/halogen-npu/flash-halogen`) | pending (usuario validando) | capturas /tmp/m1-m2-validacion.png; argv hc get |
+| P2 | implemented (c42e78a, integrado) | passed (ídem de tests; botón «⋯» visible en captura) | pending (usuario validando) | ídem |
 
 ## Next step
 
-Con el OK del reparto: rama vertical `plan/bond-app-modelo-defecto-y-borrado-p1` en bond-app con un agy para P1; luego P2 en su rama (el hub solo permite una rama vertical abierta a la vez).
+Validación del usuario en la demo: borrar el [P5] failed con «⋯ → Borrar ticket…», ver el [M1] completado (heredando flash-halogen) y revisar el selector del default en Ajustes. Al aceptar: casillas del plan, borrar ramas y cerrar.
 
 ## Evidence and tracking
 
