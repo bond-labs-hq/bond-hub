@@ -139,15 +139,15 @@ Excluido: unificar herdr clásico y hc en un solo producto; paneles hermanos del
 
 | Fase | Implementación | Verificación | Revisión | Evidencia |
 | --- | --- | --- | --- | --- |
-| P1 | pending | not_run | pending | none yet |
-| P2 | pending | not_run | pending | none yet |
-| P3 | pending | not_run | pending | none yet |
-| P4 | pending | not_run | pending | none yet |
+| P1 | implemented | passed | pending | bond `9757476`; typecheck ✓, 808 tests ✓ (test C1 dedicado) |
+| P2 | implemented | passed | pending | bond `d5f6f66`; 812 tests ✓ |
+| P3 | implemented | passed | pending | bond-app `17f6292`; 330 tests ✓ |
+| P4 | implemented | passed | pending | bond-app `4f6081c`; 330 unit + 56 ui ✓ |
 | P5 | pending | not_run | pending | none yet |
 
 ## Siguiente paso
 
-Ejecutar P1 (bond) y P3+P4 (bond-app) en paralelo con bond team (agy por rama); P2 tras P1 y P5 al final. Plan: `docs/plans/2026-11-23-delegates-hc-bond-app.md`.
+P1–P4 implementadas y verificadas por el equipo en sus ramas. Publicar bond 1.16.5 (push del tag `v1.16.5` → CI), reconstruir la imagen con el pin nuevo y ejecutar P5 (e2e de delegación visible en el panel). Integración local ya hecha en main de ambos repos a falta del push. Plan: `docs/plans/2026-11-23-delegates-hc-bond-app.md`.
 
 ## Evidencia y seguimiento
 
