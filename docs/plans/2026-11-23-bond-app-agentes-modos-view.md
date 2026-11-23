@@ -99,7 +99,7 @@ Excluido: tocar el layout instalado a mano desde otros mods; cambiar `src/server
 | Fase | Implementación | Verificación | Revisión | Evidencia |
 | --- | --- | --- | --- | --- |
 | P1 | implemented | passed | pending | agy (dev-agy-1): `herdr-app check` ✓, `npm run test:ui` 67/67 ✓ (coordinador replicó); diffs solo en main.js y mods.test.ts; desplegado con app:install --force |
-| P2 | pending | not_run | pending | ninguna aún |
+| P2 | implemented | passed | pending | claude (dev-claude-1): `herdr-app check` ✓, `npm run test:ui` 77/77 ✓ (coordinador replicó); diff solo en bond-agents/*.js y mods.test.ts; desplegado; C9: causa probable KWin/Wayland (doble barra), no nuestro código |
 
 ## Próximo paso
 
