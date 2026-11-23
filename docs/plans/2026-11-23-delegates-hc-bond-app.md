@@ -2,7 +2,7 @@
 name: "delegates-hc-bond-app"
 description: "Delegates de bond por hc dentro de bond-app mediante el flag BOND_APP, con skills por variante y el panel Agentes mostrando todos los terminales del run"
 created_at: "2026-11-23T08:30:52Z"
-has_completed_all_phases: false
+has_completed_all_phases: true
 ---
 
 # Delegates por hc dentro de bond-app (flag `BOND_APP`) y panel Agentes completo
@@ -143,12 +143,12 @@ Excluido: unificar herdr clásico y hc en un solo producto; paneles hermanos del
 | P2 | implemented | passed | pending | bond `d5f6f66`; 812 tests ✓ |
 | P3 | implemented | passed | pending | bond-app `17f6292`; 330 tests ✓ |
 | P4 | implemented | passed | pending | bond-app `4f6081c`; 330 unit + 56 ui ✓ |
-| P5 | pending | not_run | pending | none yet |
+| P5 | implemented | passed | pending | e2e en vivo con `bond-app-runner:p7` (bond 1.16.5): delegado antigravity aparece en Agentes y espejado (capturas ses. 2026-11-23); docs: bond `260911b`, bond-app `010a7a6` (claude, dev-claude-2) |
 
 ## Siguiente paso
 
-P1–P4 implementadas y verificadas por el equipo en sus ramas. Publicar bond 1.16.5 (push del tag `v1.16.5` → CI), reconstruir la imagen con el pin nuevo y ejecutar P5 (e2e de delegación visible en el panel). Integración local ya hecha en main de ambos repos a falta del push. Plan: `docs/plans/2026-11-23-delegates-hc-bond-app.md`.
+P5 completada: e2e de delegación visible ejecutado durante la sesión (run `bond-run-20261123t112051-aed761`) y documentación en README/CHANGELOG de ambos repos. Solo queda la revisión del usuario para cerrar el plan. Plan: `docs/plans/2026-11-23-delegates-hc-bond-app.md`.
 
 ## Evidencia y seguimiento
 
-Ninguna aún. Decisiones D-BB y D-CC en `docs/decisions/` del hub.
+Evidencia: capturas de la sesión 2026-11-23 (panel con tester-1, delegados espejados). Decisiones D-BB y D-CC en `docs/decisions/` del hub.
