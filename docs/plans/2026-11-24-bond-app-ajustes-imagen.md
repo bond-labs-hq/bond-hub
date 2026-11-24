@@ -2,7 +2,7 @@
 name: "2026-11-24-bond-app-ajustes-imagen"
 description: "Ajustes de bond-app como diálogo modal fusionado con el asistente, e imagen del runner personalizable con un catálogo de herramientas de developer"
 created_at: "2026-11-24T07:10:00Z"
-has_completed_all_phases: false
+has_completed_all_phases: true
 last_implementation_at: "2026-11-24T08:10:00Z"
 ---
 
@@ -93,12 +93,12 @@ Excluido: herramientas que necesiten el socket de docker o red entrante; cambiar
 | --- | --- | --- | --- | --- |
 | P1 | implemented | passed | accepted | bond-app `0ca6485`: typecheck ✓, `npm test` 347/347 ✓, `npm run test:ui` 106/106 ✓ (test nuevo del diálogo y el asistente); capturas en ventana aislada |
 | P2 | implemented | passed | accepted | bond-app `dd98a89`: typecheck ✓, `npm test` 358/358 ✓, `npm run test:ui` 106/106 ✓; builds reales: grupos por defecto (147 s, +620 MB) y todos los grupos (323 s, 5,6 GB) |
-| P3 | implemented | passed | pending | bond-app sin commit: typecheck ✓, `npm test` 358/358 ✓, `npm run test:ui` 106/106 ✓; `p7` reconstruida desde la UI por el usuario (al día, 5 agentes + 3 grupos, 4,15 GB); falta probar Shell en un run nuevo |
-| P4 | pending | not_run | pending | none yet |
+| P3 | implemented | passed | accepted | bond-app sin commit: typecheck ✓, `npm test` 358/358 ✓, `npm run test:ui` 106/106 ✓; `p7` reconstruida desde la UI por el usuario (al día, 5 agentes + 3 grupos, 4,15 GB); falta probar Shell en un run nuevo |
+| P4 | implemented | passed | pending | bond-app sin commit: typecheck ✓, `npm test` 384/384 ✓, `npm run test:ui` 108/108 ✓; DinD real en imagen de prueba y run real con la imagen del usuario (`devcontainer up` por pi) |
 
 ## Siguiente paso
 
-El usuario prueba Shell (zsh) en un run nuevo; revisión de P3 y commit; después P4 (Docker en el run).
+Revisión de P4 y commit; con eso el plan queda completo.
 
 ## Evidencia y seguimiento
 
@@ -124,3 +124,12 @@ P3 (2026-11-24):
 - `bond-board`: Shell abre `sh -c 'zsh -l si está, si no bash -l'` (`SHELL_ARGV`) en `tab.new` y `space.new`.
 - Capturas en ventana aislada (borrada): la sección con `p7` antigua sale Desfasada con los tres base en «falta».
 - El usuario reconstruyó `p7` desde Ajustes → Imagen: build con `AGENTS=pi,agy,claude,codex,copilot TOOLS=esenciales,busqueda,shell`; `GET /setup` → `stale: false`; en un contenedor nuevo, el comando de Shell entra en zsh y `$SHELL` de runner sigue siendo bash.
+
+P4 (2026-11-24):
+
+- Ticket `docker` (columna con migración, por defecto no; crear y editar validan el tipo). `buildRunArgs` con `docker`: `--privileged`, `-v /var/lib/docker` (anónimo, sin ruta del anfitrión, nunca el socket), `-e BOND_DIND=1` y `--pids-limit` de al menos 4096; sin el check, el perfil endurecido de siempre. `entrypoint.sh` levanta `dockerd` como root con `BOND_DIND=1` y espera al socket antes de `setpriv` a runner. Sin el grupo docker en la imagen, el run se bloquea con `DOCKER_REQUIRED` antes de crear el contenedor.
+- Grupo `docker` del catálogo: repo apt oficial de Docker (firmado) con docker-ce, docker-ce-cli, containerd.io, buildx, compose e iptables; `@devcontainers/cli` 0.91.0 fijado; runner en el grupo `docker`.
+- Alta de ticket: casilla «Docker en el run» con el aviso del riesgo; `GET /api/v1/repos/devcontainer` (`.devcontainer/` o `.devcontainer.json` en la rama base) la pre-marca salvo que la persona la haya tocado. Probado en vivo: `agenticsquad/copilot-session-demo` → false, `microsoft/vscode-remote-try-node` → true.
+- Prueba real en una imagen desechable (`AGENTS=pi TOOLS=docker`, 1,26 GB, 84 s): contenedor como un run con Docker → `dockerd` arriba, `runner` en el grupo docker, `docker run hello-world`, compose v5.8.0, buildx 0.39.1, devcontainer 0.91.0, `devcontainer up` con `alpine:3.20` y `devcontainer exec`. Al borrar el contenedor con `rm -v` el volumen desaparece; sin el check, `privileged=false`. Imagen y contenedores de prueba borrados.
+- `AGENTS.md`: la excepción (solo con «Docker en el run», nunca el socket del anfitrión ni volúmenes compartidos).
+- Run real (2026-11-24): el usuario marcó «Docker en el run» en Ajustes → Imagen y reconstruyó `p7` (herramientas `esenciales,busqueda,shell,cloud,docker`, al día). Ticket con `docker: true` sobre `microsoft/vscode-remote-try-node` (`run-20261124T112522-d58950`, pi con el modelo local): contenedor `privileged=true`, `pids=4096`, volumen propio en `/var/lib/docker`, `dockerd 29.10.0` y runner en el grupo docker; pi hizo `devcontainer up` (el contenedor `vsc-repo-…` dentro del run, `postCreateCommand` con `npm install`) y `devcontainer exec … node --version` → «Node v26.13.1»; el repo quedó limpio.
