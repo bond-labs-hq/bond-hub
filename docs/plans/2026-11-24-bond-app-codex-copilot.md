@@ -3,7 +3,7 @@ name: "2026-11-24-bond-app-codex-copilot"
 description: "codex y copilot como agentes de los runs de bond-app, con login propio desde Ajustes, arranque desatendido y prueba real"
 created_at: "2026-11-24T09:20:00Z"
 has_completed_all_phases: false
-last_implementation_at: null
+last_implementation_at: "2026-11-24T10:45:00Z"
 ---
 
 # codex y copilot en los runs de bond-app
@@ -72,13 +72,13 @@ Excluido: clave de API de OpenAI y PAT fine-grained (descartados por el usuario)
 
 | Fase | Implementación | Verificación | Revisión | Evidencia |
 | --- | --- | --- | --- | --- |
-| P1 | implemented | passed | pending | logins reales de copilot y codex; copias en paralelo; rotación medida (ver Evidencia) |
-| P2 | pending | not_run | pending | none yet |
-| P3 | pending | not_run | pending | none yet |
+| P1 | implemented | passed | accepted | logins reales de copilot y codex; copias en paralelo; rotación medida (ver Evidencia) |
+| P2 | implemented | passed | accepted | bond-app sin commit: typecheck ✓, `npm test` 371/371 ✓ (nuevo `codex-copilot-login.test.ts` 6/6, `runner-setup` +3), `npm run test:ui` 106/106 ✓; build real de la imagen con codex y copilot |
+| P3 | implemented | passed | pending | bond-app sin commit: typecheck ✓, `npm test` 374/374 ✓, `npm run test:ui` 107/107 ✓; logins reales desde Ajustes; runs reales con codex, copilot y pi delegando en los dos |
 
 ## Siguiente paso
 
-Revisión de P1 y, después, P2.
+Revisión de P3 y commit; reconstruir `p7` (envoltorio de codex y claude en bypass por defecto). Mejora pendiente fuera del plan: marcar la imagen como desfasada cuando cambian `setup.sh` o `versions.env`.
 
 ## Evidencia y seguimiento
 
@@ -98,3 +98,18 @@ Spike codex (2026-11-24), contenedores desechables de `p7`, cuenta ChatGPT Plus 
 - Copia por stdin a dos contenedores: `codex exec --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox "Responde solo con la palabra OK"` responde en los dos en paralelo; el fichero no cambia.
 - Cambiar `last_refresh` no fuerza la renovación; invalidar el access token sí: C renueva y recibe **refresh y access tokens nuevos** (rotación). D, con el refresh token original ya usado por C, también renueva; después C, D y el original vuelven a renovar sin error. El refresh token anterior sigue valiendo (al menos minutos después).
 - Limpieza: contenedores borrados.
+
+P2 (2026-11-24):
+
+- `agy-login.ts`: el gestor acepta `prepare`, `extract`, `device`, `submit` y `tokenPath` por agente; el driver gana `execInContainer` (sin shell) y lee cualquier fichero. `CODEX_LOGIN_SPEC` (`env BROWSER=true codex login`; `codexCallbackUrl` solo deja pasar `http://127.0.0.1|localhost:1455/auth/callback?…` con `code` y `state`, y se reenvía con `curl` dentro del contenedor; resultado `~/.codex/auth.json`) y `COPILOT_LOGIN_SPEC` (`copilot login --device-code`, `settings.json` con `storeTokenPlaintext` antes de arrancar, estado `waiting_code` con `user_code` y `device`, sin código que enviar; resultado `~/.copilot/config.json`).
+- Orquestador: `codexLoginManager` y `copilotLoginManager` (15 min), credenciales `chatgpt` y `copilot-login`, rutas `~/.codex/auth.json` y `~/.copilot/config.json` (la de codex apuntaba a `config.json`), `LOGIN_REQUIRED` y `signedOutOn` de los dos, comprobación de pantalla para todo agente con login, comandos con `--dangerously-bypass-approvals-and-sandbox` y `--yolo [-i]`. API `/api/v1/settings/(agy|claude|codex|copilot)/login/*`. El resumen de credenciales da la cuenta (email de ChatGPT del id_token, login de GitHub) sin tokens.
+- `runner/setup.sh`: `bake_codex` (`check_for_update_on_startup = false` antes de las tablas, `[notice] hide_full_access_warning`, `trust_level = "trusted"` en `/workspace`, `/workspace/repo` y `/workspace/hub`; combina con lo que haya y es idempotente) y `bake_copilot` (`storeTokenPlaintext`, `trustedFolders`, `autoUpdate: false`, `banner: never`); `install_copilot` con envoltorio que exporta `COPILOT_ALLOW_ALL=true` y `COPILOT_AUTO_UPDATE=false` solo en su proceso.
+- Build real (`pi,codex,copilot`, etiqueta desechable borrada): config horneada como se espera. Sin sesión, codex enseña «Sign in with ChatGPT» y copilot «Please use /login to sign in to use Copilot» (ambos detectados por `signedOutOn`). `trustedFolders` en `settings.json` no evita «Confirm folder trust»; con el envoltorio (`COPILOT_ALLOW_ALL=true`) arranca sin preguntar y en «Allow All». La imagen no lleva variables COPILOT.
+
+P3 (2026-11-24):
+
+- Ajustes: «Login con ChatGPT…» y «Login con Copilot…» (`LOGIN_TEXT`), el de copilot con el código en grande, «Copiar código» y aviso del permiso `repo`.
+- Idea del usuario: el orquestador escucha en `127.0.0.1:1455` mientras dura el login de codex (solo `/auth/callback` con el `state` de su URL; 404 a todo lo demás), reenvía la vuelta al contenedor y responde «Listo» al navegador; el diálogo ya no pide pegar nada (`auto`), y si el puerto está ocupado vuelve a pedir la dirección.
+- Logins reales: `p7` reconstruida desde la UI con el horneado de P2; codex desde Ajustes pegando la dirección (antes de la recogida automática) → sesión de jose.manuel.corral@gmail.com; copilot autorizado pero el diálogo no terminaba: `copilot login` se cierra al autorizar y su pantalla desaparece, así que no se leía «Signed in» → ahora basta el fichero del token (el token del intento se guardó desde su contenedor sin pasar por pantalla).
+- Runs reales (repo de demo, sin commits ni PR): codex (`run-20261124T095553-c53904`) añadió la sección al README tras pararse en «Hooks need review» (→ `--dangerously-bypass-hook-trust`); copilot (`run-20261124T095557-455ff8`) editó el README y quedó en Waiting sin preguntas.
+- pi delegando: el primer intento no arrancó («No API key found for llamaswap»): reconfigurar pi en Ajustes con la clave vacía la había borrado → `keepPiKeys` conserva la clave del mismo provider (o `none` si no había) y la del usuario se restauró. Segundo intento (`run-20261124T100118-d6e677`): `stuart` (copilot) respondió solo; `kevin` (codex) se paró en los hooks y luego pidió permiso para `cat package.json`, porque `bond-delegate` lanza los agentes sin argumentos → envoltorio de `codex` en la imagen (interactivo: hooks y aprobaciones en bypass si no vienen) y claude con `permissions.defaultMode: "bypassPermissions"`. Con eso desbloqueado, pi recogió los dos informes en `docs/revisiones.md`.
