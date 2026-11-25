@@ -2,7 +2,7 @@
 name: "2026-11-24-bond-app-azure-jira"
 description: "bond-app con Azure Repos como origen del código y Jira Cloud como historia, con sus credenciales disponibles para los agentes del run; después, versión"
 created_at: "2026-11-24T12:00:00Z"
-has_completed_all_phases: false
+has_completed_all_phases: true
 last_implementation_at: "2026-11-24T17:30:00Z"
 ---
 
@@ -72,11 +72,11 @@ Excluido: work items de Azure Boards; mover estados o comentar en Jira; hubs con
 | P0 | implemented | passed | pending | bond-app `c617e3a`: `npm test` 387/387, `npm run test:ui` 108/108; hc real en sesión aislada: una terminal de la máquina ve las variables de `agent-env.d` |
 | P1 | implemented | passed | pending | bond-app `65b5c4f`: unit y UI en verde; uso real: el run de NAV-4588 clona `veltechai/NAVIS/ismHUB` de Azure Repos con el PAT. Sin probar aún push y PR reales contra Azure |
 | P2 | implemented | passed | passed | bond-app `3e1c4ef` (agy) + `02be05b` (arreglos de la revisión de pi), merge `b1d4e39`; decisión `2026-11-24-contratos-de-seguridad-y-formato-tras-la-revision-de-jira-p2`; real: búsqueda en velorumlabsai (asignadas a mí: 7) y ticket NAV-4588 con la issue como historia |
-| P3 | implemented | passed | pending | bond-app v0.1.6 preparada (CHANGELOG cerrado, `package.json` 0.1.6), `npm run typecheck`, `npm test` 440/440, `npm run test:ui` 108/108, `npm pack --dry-run`; falta la etiqueta y el push (aprobación del usuario) |
+| P3 | implemented | passed | pending | bond-app v0.1.6: etiqueta `v0.1.6` en `2b22664`, workflow release `45560632389` en verde, release de GitHub con el .tgz y notas del CHANGELOG; npm en staging (id `5aded538-62a0-4d4e-aac1-fae322e8487c`), pendiente de aprobar con 2FA |
 
 ## Siguiente paso
 
-P3: con la aprobación del usuario, push de `main` y de la etiqueta `v0.1.6` (el workflow `release.yml` crea la release y deja el paquete en el staging de npm, que se aprueba con 2FA). Pendiente aparte: probar push y PR reales contra Azure Repos.
+Aprobar el paquete de npm con 2FA (`npm stage approve 5aded538-62a0-4d4e-aac1-fae322e8487c`). Pendiente aparte: probar push y PR reales contra Azure Repos.
 
 ## Evidencia y seguimiento
 
