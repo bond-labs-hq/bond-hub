@@ -3,6 +3,7 @@ name: "2026-11-25-bond-app-instalador"
 description: "Un instalador de bond-app que deja todo funcionando con un comando (requisitos, herdr-app y hc, bond, mods, datos, orquestador como servicio y asistente), con doctor, update y uninstall, en Linux, macOS Apple Silicon y Windows"
 created_at: "2026-11-25T15:24:00Z"
 has_completed_all_phases: false
+last_implementation_at: "2026-11-25T16:40:00Z"
 ---
 
 # Instalador de bond-app
@@ -60,9 +61,9 @@ Desde una máquina con Node y Docker, un solo comando (`npx -y @jmanuelcorral/bo
 - Contratos afectados: comando `bond-app doctor [--json]` (`src/cli.ts`); módulo de comprobaciones reutilizable por `setup` y por la API; canal de `bond-app pr` dentro del contenedor (sustituye el socket de `orchestrator.ts:3388`); README.
 - Criterios de aceptación: cada comprobación tiene estado y arreglo; `--json` estable; el código de salida dice si hay algo imprescindible roto; cómo se instalan herdr-app y hc de forma oficial queda confirmado y documentado (URL, formato, sha256); `bond-app pr` sigue funcionando en un run real sin socket Unix y su token no aparece en argv, env ni imagen; regresión de las pruebas actuales de `bond-app pr`.
 - Acciones:
-  - [ ] Comprobaciones, comando y pruebas unitarias (plataformas simuladas).
-  - [ ] Canal HTTP de `bond-app pr` con pruebas (unitarias e integración con hc en sesión propia).
-  - [ ] Ejecutar las comprobaciones y registrar resultados.
+  - [x] Comprobaciones, comando y pruebas unitarias (plataformas simuladas).
+  - [x] Canal HTTP de `bond-app pr` con pruebas (unitarias e integración con hc en sesión propia).
+  - [x] Ejecutar las comprobaciones y registrar resultados.
   - [ ] Presentar evidencia y parar para revisión.
 - Verificación: `npm run typecheck && npm test && npm run test:integration` en bond-app; `node bin/bond-app.js doctor` en esta máquina.
 
@@ -74,8 +75,8 @@ Desde una máquina con Node y Docker, un solo comando (`npx -y @jmanuelcorral/bo
 - Contratos afectados: comando `bond-app setup [--yes] [--no-launcher]`; `~/.bond-app/setup.json` (versiones instaladas); entrada `npx -y @jmanuelcorral/bond-app@latest setup`.
 - Criterios de aceptación: en un contenedor limpio con Node y Docker, `setup` deja `doctor` en verde salvo la imagen; repetirlo no cambia nada; una descarga con sha256 distinto aborta ese paso; sin Node 22.15 o sin Docker, para con el comando exacto; no usa sudo; no toca la ventana abierta de herdr-app más allá de cambiar al layout.
 - Acciones:
-  - [ ] Pasos, aviso de primer arranque y pruebas (HOME desechable).
-  - [ ] Ejecutar las comprobaciones y registrar resultados.
+  - [x] Pasos, aviso de primer arranque y pruebas (HOME desechable).
+  - [x] Ejecutar las comprobaciones y registrar resultados.
   - [ ] Presentar evidencia y parar para revisión.
 - Verificación: `npm run typecheck && npm test`; `setup` en contenedores limpios de Debian y Arch.
 
@@ -87,8 +88,8 @@ Desde una máquina con Node y Docker, un solo comando (`npx -y @jmanuelcorral/bo
 - Contratos afectados: comando `bond-app service`; unidades `~/.config/systemd/user/bond-app.service` y `~/Library/LaunchAgents/…plist`; log del servicio en `~/.bond-app`.
 - Criterios de aceptación: el servicio arranca al iniciar sesión, se reinicia si cae y usa el mismo directorio de datos y token; `uninstall` lo quita; `doctor` lo refleja; sin servicio, todo sigue como hoy.
 - Acciones:
-  - [ ] Servicio por plataforma con pruebas (ficheros generados) y prueba real en esta máquina con un directorio de datos propio.
-  - [ ] Ejecutar las comprobaciones y registrar resultados.
+  - [x] Servicio por plataforma con pruebas (ficheros generados) y prueba real en esta máquina con un directorio de datos propio.
+  - [x] Ejecutar las comprobaciones y registrar resultados.
   - [ ] Presentar evidencia y parar para revisión.
 - Verificación: `npm run typecheck && npm test`; `bond-app service status` tras instalarlo en un HOME de prueba.
 
@@ -100,8 +101,8 @@ Desde una máquina con Node y Docker, un solo comando (`npx -y @jmanuelcorral/bo
 - Contratos afectados: comandos `update` y `uninstall`; `GET /api/v1/doctor` (el mismo informe de P1, sin secretos); mods `bond-settings`/`bond-board` (paso nuevo del asistente); README.
 - Criterios de aceptación: `update` deja `doctor` igual o mejor; `uninstall` sin `--purge` conserva `~/.bond-app`; el paso de Azure/Jira se puede saltar y guarda igual que Ajustes; pruebas de UI del paso y del panel de estado.
 - Acciones:
-  - [ ] Comandos, API, UI y documentación con pruebas.
-  - [ ] Ejecutar las comprobaciones y registrar resultados.
+  - [x] Comandos, API, UI y documentación con pruebas.
+  - [x] Ejecutar las comprobaciones y registrar resultados.
   - [ ] Presentar evidencia y parar para revisión.
 - Verificación: `npm run typecheck && npm test && npm run test:ui`.
 
@@ -113,8 +114,8 @@ Desde una máquina con Node y Docker, un solo comando (`npx -y @jmanuelcorral/bo
 - Contratos afectados: rutas por plataforma (`src/cli.ts`, `scripts/app-install.ts`), permisos (`src/config.ts`, `src/db/database.ts`), servicio y lanzador; CI con `windows-latest` para typecheck y pruebas unitarias.
 - Criterios de aceptación: el CI de Windows pasa; la ruta de herdr-app en Windows queda confirmada; hc conecta con el contenedor de un run (`docker exec … sh -c`) desde Windows; la prueba de extremo a extremo (setup, asistente, un run con `BOND_APP_AGENT_COMMAND` sin agente de pago y su entrega) en una máquina Windows queda registrada, o pendiente de esa máquina si no la hay.
 - Acciones:
-  - [ ] Adaptaciones de plataforma y CI con pruebas.
-  - [ ] Ejecutar las comprobaciones y registrar resultados.
+  - [x] Adaptaciones de plataforma y CI con pruebas.
+  - [x] Ejecutar las comprobaciones y registrar resultados.
   - [ ] Presentar evidencia y parar para revisión.
 - Verificación: CI de GitHub en Windows; prueba manual en una máquina Windows.
 
@@ -127,17 +128,21 @@ Desde una máquina con Node y Docker, un solo comando (`npx -y @jmanuelcorral/bo
 
 | Fase | Implementación | Verificación | Revisión | Evidencia |
 | --- | --- | --- | --- | --- |
-| P1 | pending | not_run | pending | none yet |
-| P2 | pending | not_run | pending | none yet |
-| P3 | pending | not_run | pending | none yet |
-| P4 | pending | not_run | pending | none yet |
-| P5 | pending | not_run | pending | none yet |
+| P1 | implemented | passed | pending | agy (kevin), `98b0885` + `42fd6f9` (canal por FIFO, D6b), merge `8185ed1`; `npm test` 472/472; integración `pr-fifo` en verde; HTTP descartado tras probarlo con `ufw` |
+| P2 | implemented | passed | pending | agy (stuart), `cc3a614`, merge `2bd4a73`; `npm test` 478/478; `setup --dry-run` sin tocar nada; instalación real de herdr-app 0.1.18 y hc 0.1.22 con sha256 en un HOME temporal, idempotente |
+| P3 | implemented | passed | pending | agy (bob), `ae5be12`, merge `400ee21` + `3b6fb27` (el servicio usa la instalación global, no la caché de npx); prueba real aislada sin restos |
+| P4 | implemented | passed | pending | agy (jerry), `432a3a3`, merge en `main`; `npm test` 501/501, `test:ui` 111/111; `update`/`uninstall --dry-run` correctos |
+| P5 | implemented | passed | pending | agy (dave), `76e8362`, merge `5140664` (tarea programada enchufada a `bond-app service`); CI `windows-latest` añadido; ruta de herdr-app en Windows sin confirmar (`%APPDATA%\herdr-app`, `HERDR_APP_HOME`); prueba en una máquina Windows pendiente |
 | P6 | pending | not_run | pending | none yet |
 
 ## Siguiente paso
 
-Ejecutar P1 (`plan-execute`): `doctor` y el canal HTTP de `bond-app pr` son la base de todo lo demás, y P1 confirma cómo se instalan herdr-app y hc. P2 en adelante van en serie; P5 (Windows) puede empezar en paralelo con P3-P4 en cuanto P2 esté integrada.
+Revisar P1-P5 (integradas en `main` de bond-app, sin push) y P6: preparar la versión 0.2.0 de bond-app y publicarla con aprobación expresa (tag y push). Validar P5 en una máquina Windows cuando la haya.
 
 ## Evidencia y seguimiento
 
-Sin evidencia todavía.
+- P1 (2026-11-25): `bond-app doctor [--json]` (`src/core/doctor.ts`); canal de `bond-app pr` por `docker exec` y FIFO (`/var/run/bond-app/pr.fifo`), con token por run por stdin. El HTTP de D6 se probó en la máquina del usuario: con `ufw` activo, el contenedor no llega al anfitrión ni por la pasarela de su red ni por `host.docker.internal`; de ahí D6b. Canales oficiales confirmados y documentados en el README: herdr-app en `~/.local/share/herdr-app/` con enlace en `~/.local/bin`, `herdr-core` con enlace `hc`, manifiestos con sha256 en `releases.herdr.dev`.
+- P2 (2026-11-25): `bond-app setup` (`src/core/setup-install.ts`), aviso en el primer arranque, entrada por `npx`. Descarga real de herdr-app y hc verificada en un HOME temporal.
+- P3 (2026-11-25): `bond-app service` (`src/core/service.ts`): systemd `--user`, launchd y, tras P5, tarea programada de Windows.
+- P4 (2026-11-25): `bond-app update`, `bond-app uninstall [--purge]` (solo quita lo que instaló, por marca y sha256), `GET /api/v1/doctor`, paso opcional de Azure DevOps y Jira en el asistente y «Estado de la instalación» en Ajustes → Avanzado.
+- P5 (2026-11-25): `src/core/paths.ts`, `src/core/permissions.ts` (ACL con `icacls`), `src/core/service-windows.ts`, acceso directo `.lnk`, `.zip`/`.exe` en `setup`, CI con `windows-latest`.
