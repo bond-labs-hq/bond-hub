@@ -3,7 +3,7 @@ name: "2026-11-25-bond-app-instalador"
 description: "Un instalador de bond-app que deja todo funcionando con un comando (requisitos, herdr-app y hc, bond, mods, datos, orquestador como servicio y asistente), con doctor, update y uninstall, en Linux, macOS Apple Silicon y Windows"
 created_at: "2026-11-25T15:24:00Z"
 has_completed_all_phases: false
-last_implementation_at: "2026-11-25T16:40:00Z"
+last_implementation_at: "2026-11-26T09:00:00Z"
 ---
 
 # Instalador de bond-app
@@ -133,11 +133,11 @@ Desde una máquina con Node y Docker, un solo comando (`npx -y @jmanuelcorral/bo
 | P3 | implemented | passed | pending | agy (bob), `ae5be12`, merge `400ee21` + `3b6fb27` (el servicio usa la instalación global, no la caché de npx); prueba real aislada sin restos |
 | P4 | implemented | passed | pending | agy (jerry), `432a3a3`, merge en `main`; `npm test` 501/501, `test:ui` 111/111; `update`/`uninstall --dry-run` correctos |
 | P5 | implemented | passed | pending | agy (dave), `76e8362`, merge `5140664` (tarea programada enchufada a `bond-app service`); CI `windows-latest` añadido; ruta de herdr-app en Windows sin confirmar (`%APPDATA%\herdr-app`, `HERDR_APP_HOME`); prueba en una máquina Windows pendiente |
-| P6 | pending | not_run | pending | none yet |
+| P6 | implemented | passed | pending | bond-app 0.2.0 (`42f85ff`, tag `v0.2.0`) y 0.2.1 (`71e33b6`, tag `v0.2.1`) con bond 1.16.9 (`9fac088`); npm aprobado por el usuario; `npx -y @jmanuelcorral/bond-app@latest setup` desde npm en contenedores limpios de Debian (con bond 1.16.8 previo) y Arch: bond 1.16.9 y bond-app 0.2.1 globales, `doctor` y `update --dry-run` correctos, segunda ejecución sin cambios |
 
 ## Siguiente paso
 
-Revisar P1-P5 (integradas en `main` de bond-app, sin push) y P6: preparar la versión 0.2.0 de bond-app y publicarla con aprobación expresa (tag y push). Validar P5 en una máquina Windows cuando la haya.
+Revisión del usuario de P1-P6. Pendiente aparte: validar P5 en una máquina Windows real (ruta de herdr-app, hc contra el contenedor de un run y un run de punta a punta). Corrección pendiente de publicar: `doctor` daba `mod:bond-titlebar` como desactualizado tras instalar (comparaba el `version.js` generado con el de ejemplo).
 
 ## Evidencia y seguimiento
 
@@ -146,3 +146,4 @@ Revisar P1-P5 (integradas en `main` de bond-app, sin push) y P6: preparar la ver
 - P3 (2026-11-25): `bond-app service` (`src/core/service.ts`): systemd `--user`, launchd y, tras P5, tarea programada de Windows.
 - P4 (2026-11-25): `bond-app update`, `bond-app uninstall [--purge]` (solo quita lo que instaló, por marca y sha256), `GET /api/v1/doctor`, paso opcional de Azure DevOps y Jira en el asistente y «Estado de la instalación» en Ajustes → Avanzado.
 - P5 (2026-11-25): `src/core/paths.ts`, `src/core/permissions.ts` (ACL con `icacls`), `src/core/service-windows.ts`, acceso directo `.lnk`, `.zip`/`.exe` en `setup`, CI con `windows-latest`.
+- P6 (2026-11-26): la prueba con lo publicado (0.2.0) en Debian y Arch encontró que el setup dejaba bond-app 0.1.6: bond 1.16.8 traía su propio bin `bond-app` con la dependencia `^0.1.1`, y el setup, bajo `npx`, se daba por instalado. Arreglado en bond 1.16.9 (sin bin ni dependencia; decisión `2026-11-26-bond-deja-de-incluir-bond-app-paquete-aparte-que-instala-y-actualiza-su-instalador` en bond) y bond-app 0.2.1 (comprueba `npm ls -g`, exige bond 1.16.9 y lo instala primero; `update` igual; `doctor` nombra las librerías que le faltan a herdr-app: Debian `libxcb1 libxkbcommon0`, Arch `libxcb libxkbcommon`). Repetida la prueba desde npm: correcta.
