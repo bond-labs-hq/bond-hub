@@ -1,13 +1,13 @@
 ---
 id: "2026-12-04-el-nuevo-bond-app-es-un-fork-publico-de-herdr-app-que-sigue-a-upstream"
 title: "El nuevo bond-app es un fork público de herdr-app que sigue a upstream"
-status: "accepted"
+status: "superseded"
 date: "2026-12-04"
 decided_by: "user"
-accepted_by: "usuario, 2026-12-04: «bond-orchestrator me parece bien. publico. de momento el upstream. el mover es \"copiar\" hasta que todo este montado […] Haria un bond-docs con la web nueva y la documentacion» y «bond-labs-hq creada» (plan docs/plans/2026-12-04-bond-labs-hq.md)"
+accepted_by: "usuario, 2026-12-04: «si, me encaja. Documenta todo esto para que no se pierda el contexto» (sobre dejar de seguir a upstream)"
 accepted_via: "user"
 supersedes: ""
-superseded_by: ""
+superseded_by: "2026-12-04-bond-app-deja-de-seguir-a-upstream-fork-independiente-con-cherry-pick-opcional-y-version-de-hc-fijada"
 links:
   - "plan: docs/plans/2026-12-04-bond-labs-hq.md"
   - "branch: main"

@@ -1,13 +1,13 @@
 ---
 id: "2026-12-04-en-el-fork-bond-app-master-es-copia-exacta-de-upstream-y-el-trabajo-va-en-main"
 title: "En el fork bond-app, master es copia exacta de upstream y el trabajo va en main"
-status: "accepted"
+status: "superseded"
 date: "2026-12-04"
 decided_by: "user"
-accepted_by: "usuario, 2026-12-04: «si, a todo» (a la propuesta de master como copia de upstream y trabajo en main, clon en bond-app-next y push de bond-hub)"
+accepted_by: "usuario, 2026-12-04: «si, me encaja. Documenta todo esto para que no se pierda el contexto» (sobre dejar de seguir a upstream)"
 accepted_via: "user"
 supersedes: ""
-superseded_by: ""
+superseded_by: "2026-12-04-bond-app-deja-de-seguir-a-upstream-fork-independiente-con-cherry-pick-opcional-y-version-de-hc-fijada"
 links:
   - "plan: docs/plans/2026-12-04-bond-labs-hq.md"
   - "branch: main"
