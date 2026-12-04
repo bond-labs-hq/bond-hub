@@ -31,7 +31,7 @@ Que bond viva en la organización `bond-labs-hq` sin romper a quien lo usa hoy: 
 - La organización es `bond-labs-hq`.
 - Mover es copiar: copia con historial (ramas y tags) y Actions desactivadas al copiar, para que los tags no disparen releases. Issues, PRs, releases y secretos no se copian; las issues abiertas se pasan en el corte con `gh issue transfer`.
 - El bond-app actual (orquestador en Node) pasa a `bond-labs-hq/bond-orchestrator`.
-- `bond-labs-hq/bond-app` es un fork público de `herdrdev/herdr-app` que sigue a upstream (rama `upstream` ↔ `master`); herdr-core sigue siendo el de upstream.
+- `bond-labs-hq/bond-app` es un fork público de `herdrdev/herdr-app` que sigue a upstream: `master` es copia exacta de upstream y el trabajo propio va en `main` (rama por defecto); herdr-core sigue siendo el de upstream.
 - `bond-labs-hq/bond-docs` tiene la web nueva y la documentación (Pages de la organización); sustituye al `pages.yml` de bond tras el corte.
 
 ## Fases
@@ -49,7 +49,7 @@ Revisar en las copias: URLs `jmanuelcorral/...` (instaladores, docs, `hub.toml`,
 Repo nuevo con la web y la documentación (`docs/` de bond y la del orquestador). Pages en la organización.
 
 ### B1. Fork
-Fork público de `herdrdev/herdr-app` en la organización con nombre `bond-app`; rama `upstream` siguiendo `master`.
+Fork público de `herdrdev/herdr-app` en la organización con nombre `bond-app`; `master` copia exacta de upstream, trabajo en `main` (por defecto). Clon local en `~/gitrepos/bond-app-next` (remotos `origin` y `upstream`).
 
 ### B2. Rebranding mínimo
 Nombre de binario, bundle, id de la app y carpetas de configuración; iconos y temas de bond; layout de bond por defecto. Conservar `LICENSE` y `THIRD-PARTY-NOTICES` y marcar los ficheros modificados (Apache-2.0); quitar la marca «Herdr» de la interfaz.
@@ -77,3 +77,4 @@ Releases en GitHub para Linux, macOS Apple Silicon y Windows (Zig para ghostty; 
 - 2026-12-04: A1 hecho (`bond-labs-hq`, plan Free, admin).
 - 2026-12-04: A2 hecho. `bond-labs-hq/bond` (público, 1 rama, 43 tags), `bond-labs-hq/bond-orchestrator` (público, desde bond-app, 2 ramas, 39 tags) y `bond-labs-hq/bond-hub` (privado). Actions desactivadas y 0 ejecuciones; remoto `labs` en los clones locales de bond, bond-app y bond-hub.
 - 2026-12-04: B1 hecho. `bond-labs-hq/bond-app` es fork público de `herdrdev/herdr-app` (con todas sus ramas y 17 tags), Actions desactivadas y rama `upstream` en `5878172` (= `master` de upstream). Sincronizar desde un clon local: `git fetch upstream && git push origin upstream/master:upstream`; o `gh repo sync bond-labs-hq/bond-app -b master` para `master`.
+- 2026-12-04: modelo de ramas del fork: `main` creada desde `master` (`5878172`) y por defecto; rama `upstream` borrada. Traer upstream: `gh repo sync bond-labs-hq/bond-app -b master` y luego merge de `master` en `main`. Clon local en `~/gitrepos/bond-app-next` (sin submódulos todavía).
