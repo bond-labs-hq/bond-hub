@@ -129,7 +129,7 @@ Con una lista cerrada, revisada por el usuario antes de borrar:
 - `CHANGELOG.bond.md` → `CHANGELOG.md`; `FORK.md` reescrito como «origen y licencia» y cherry-pick; borrar la rama `master` del fork.
 - No tocar el soporte de máquinas y hc.
 
-### B5b. Versión de hc fijada (nueva)
+### B5b. Versión de hc fijada — hecho en local (0.1.22)
 - App: sin actualización automática del core (`src/update.rs`: `latest_core`, `checks_core`, `update_to`); la versión de hc soportada se fija en el código (`distribution/core-version` y `hc::core_min`) y la app ofrece instalar exactamente esa.
 - Instaladores de la app: instalan esa versión de hc, no la última.
 - bond-orchestrator: `MIN_HC_VERSION` y su instalación de hc con la misma versión.
@@ -163,3 +163,9 @@ Releases en GitHub para Linux, macOS Apple Silicon y Windows (Zig para ghostty; 
   - Pendiente: en macOS el setup no re-firma ad hoc `Bond.app` como hace `distribution/install.sh` con builds sin firmar; `package.json` sigue en 0.3.30 (entrada en «Sin publicar»).
   - Fork `bond-app`, rama `b7-mod-tests`: `450f32e` (tests/ui) y `a3c7670` (bloques de modelos de mods que estaban en tests/unit del orquestador: board-models, pi-models-builder). 161/161 con `bun run test:mods`.
   - bond, rama `b7-orchestrator-command` (`968bd50`).
+- 2026-12-04: B5b hecho en local, sin push. Versión fijada: herdr-core **0.1.22** (la instalada en la máquina de desarrollo y con la que pasaron las pruebas de integración del orquestador; la 0.1.23 salió el mismo día y no se ha probado).
+  - Fork `bond-app`, rama `b5b-pin-core` (encima de `b7-mod-tests`): `brand::CORE_VERSION`; la app ya no lee `core/latest.json`, solo ofrece la fijada si la conectada es más vieja; `hc update --version <fijada>` (suelo, nunca baja); Setup e instaladores pasan `HC_VERSION` (también en WSL); prueba que mantiene `distribution/install.{sh,ps1}` al día. Rust 698 + 743 en verde, mods 161/161, docs-check en verde.
+  - bond-orchestrator, rama `b5b-pin-hc` (encima de `b7-orchestrator`): `HC_VERSION = '0.1.22'` en `src/runner/hc-client.ts` (`MIN_HC_VERSION` sigue en 0.1.17); setup instala desde `core/0.1.22/manifest.json`; pistas de doctor con la versión fijada; `runner/Dockerfile` de hc 0.1.17 a 0.1.22 con los checksums del manifiesto oficial; prueba `tests/unit/hc-pin.test.ts`. Unit 653/653.
+  - Sin verificar: la imagen del runner con hc 0.1.22 no se ha reconstruido (comparte etiqueta con los runs vivos y el disco está al 99%); hay que reconstruirla y pasar los e2e antes del corte.
+  - bond no instala hc por su cuenta: nada que fijar ahí.
+  - Subir hc en el futuro: cambiar `brand::CORE_VERSION` y los instaladores de Bond, `HC_VERSION` y el Dockerfile (con checksums) del orquestador, probar y publicar.
