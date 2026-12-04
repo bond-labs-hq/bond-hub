@@ -127,6 +127,7 @@ Con una lista cerrada, revisada por el usuario antes de borrar:
 - Quitar lo de upstream que Bond no usa: mods genéricos, welcome, fixtures `main`/`terminals` y sus pruebas (reescribiendo las pruebas del motor de layouts sobre `bond` o fixtures propios), telemetría y feedback por HTTP (código entero, no solo apagado), scripts de notas y clips, `bench`, cask; WSL solo si se decide no soportarlo.
 - Renombrar nombres internos: `HERDR_*` → `BOND_*` (sin compatibilidad con los nombres viejos salvo que se decida), módulo de mods `"herdr"` → `"bond"` y `herdr.d.ts` → `bond.d.ts` (y `api/`), crate `herdr-shell`, contexto de teclado, temporales `.herdr-*`.
 - `CHANGELOG.bond.md` → `CHANGELOG.md`; `FORK.md` reescrito como «origen y licencia» y cherry-pick; borrar la rama `master` del fork.
+- Quitar el código y los scripts de firma heredados (decisión «Bond se distribuye sin firma de código»): `scripts/mac-sign`, `scripts/mac-dmg`, `scripts/mac-notary-test`, `distribution/macos/dmg`, fixtures de codesign y los pasos de firma de `scripts/package`; la comprobación de firma de releases de `src/update.rs` se ajusta a builds ad hoc.
 - No tocar el soporte de máquinas y hc.
 
 ### B5b. Versión de hc fijada — hecho en local (0.1.22)
@@ -139,12 +140,16 @@ Con una lista cerrada, revisada por el usuario antes de borrar:
 ### B6. Builds y releases — en PR (bond-app #5, bond-orchestrator #4)
 Releases en GitHub para Linux, macOS Apple Silicon y Windows (Zig para ghostty; firma y notarización en macOS).
 
-### B7. bond usa la app nueva (en curso)
+### B8. Bond arranca y vigila el orquestador (nueva)
+Decisión «Bond arranca y vigila el orquestador». Al abrir, si la API local no responde, Bond arranca el orquestador; mientras está abierto comprueba su salud y lo reinicia si cae, con límite de reintentos, y enseña su estado (barra de estado y tablero). El diseño concreto se cierra al empezar la fase: servicio de usuario que instala el setup frente a proceso hijo, qué pasa al cerrar la ventana (los runs y sus terminales siguen vivos en hc), y cómo convive con `bond-orchestrator service`.
+
+### B7. bond usa la app nueva (hecho, en PR)
 - bond-orchestrator (copia en la organización, clon `~/gitrepos/bond-orchestrator`, rama `b7-orchestrator`): comando `bond-orchestrator`, paquete `@bond-labs-hq/bond-orchestrator`, apunta a Bond (`bond-app`, `~/.config/bond-app`, releases de Bond), deja de instalar layout/mods/temas y borra `app/`; limpieza de lo que versiones antiguas instalaron en `~/.config/herdr-app`.
 - bond-app (fork): pruebas de los mods en `tests/mods` (rama `b7-mod-tests`).
 - bond (copia en la organización, clon `~/gitrepos/labs-bond`, rama `b7-orchestrator-command`): `bond app` usa `bond-orchestrator open|start`, sin paso de instalación ni `--token-file`.
 
 ### C. Corte
+Antes: fusionar la pila del fork y sacar `bond-labs-hq/bond-app` de la red de forks (Settings → Danger Zone → Leave fork network; permanente; decisión «bond-app sale de la red de forks…»).
 Último sync de `jmanuelcorral/*` a la organización, traspaso de issues, instaladores, npm y tap apuntando a la organización, y en `jmanuelcorral/*` un README de mudanza y el repo archivado (no borrado: las URLs de `install.sh` siguen vivas).
 
 ## Progreso
@@ -182,4 +187,5 @@ Releases en GitHub para Linux, macOS Apple Silicon y Windows (Zig para ghostty; 
   - Fork `bond-app`, rama `b6-releases` (PR #5, sobre #4): `release.yml` nuevo; construye linux-x86_64, linux-aarch64, macos-aarch64 y windows-x86_64 con `scripts/package`; un tag `v*` publica una release de GitHub con `bond-app-<target>.tar.gz`, `latest.json` (URLs `releases/download/v<versión>/…`; lo leen el actualizador, los instaladores y el setup del orquestador desde `releases/latest/download/latest.json`), `changelog.md` (de `CHANGELOG.bond.md`) e instaladores; las PR que tocan empaquetado construyen las cuatro plataformas sin publicar. `distribution/install.{sh,ps1}` leen el manifiesto de GitHub. Cargo 1.0.0. Pruebas locales en verde; los builds reales los comprueba la PR.
   - bond-orchestrator, rama `b6-bond-1-0` (PR #4, sobre #3): `MIN_BOND_APP_VERSION` 1.0.0. 655/655.
   - Para publicar Bond 1.0.0: fusionar la pila del fork en `main` y empujar el tag `v1.0.0` desde `main`.
-  - Pendiente: firma de macOS (Apple Developer y notarización) y de Windows cuando haya cuentas.
+  - Sin firma, de forma definitiva (decisión «Bond se distribuye sin firma de código»).
+- 2026-12-04: decisiones del usuario: salir de la red de forks (después de fusionar las PR del fork), Bond arranca y vigila el orquestador (fase B8 nueva) y no habrá firma de código (el código de firma heredado se quita en B5).
