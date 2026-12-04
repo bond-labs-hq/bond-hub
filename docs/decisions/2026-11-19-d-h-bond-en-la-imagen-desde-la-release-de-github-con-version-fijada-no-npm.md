@@ -1,13 +1,13 @@
 ---
 id: "2026-11-19-d-h-bond-en-la-imagen-desde-la-release-de-github-con-version-fijada-no-npm"
 title: "D-H: bond en la imagen desde la release de GitHub con versión fijada (no npm)"
-status: "accepted"
+status: "superseded"
 date: "2026-11-19"
 decided_by: "agent:pi"
-accepted_by: "Misma aprobación del usuario de D-G (hacer el plan e ir con ello); la fuente npm se descartó por ser otro paquete, verificado con npm view."
+accepted_by: "usuario, 2026-12-04: «Sí, solo npm/npx (Recomendado)» (la imagen del runner instala bond con npm con versión fijada)"
 accepted_via: "user"
 supersedes: ""
-superseded_by: ""
+superseded_by: "2026-12-04-todo-se-instala-con-npm-npx-sin-binarios-de-bond-instaladores-curl-homebrew-ni-aur"
 links:
   - "plan: docs/plans/2026-11-19-bond-app-runner-image-agentes.md#p4"
   - "branch: main"

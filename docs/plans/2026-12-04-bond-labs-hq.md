@@ -104,7 +104,7 @@ Creada por el usuario desde la web.
 ### A2. Copias
 `git clone --bare` de cada repo y `git push` de `refs/heads/*` y `refs/tags/*` a repos nuevos de la organización, con Actions desactivadas antes del push. Visibilidad: `bond` y `bond-orchestrator` públicos, `bond-hub` privado. Remoto `labs` en los clones locales.
 
-### A3. Las copias publican aparte
+### A3. Las copias publican aparte — hecho (en PR), con CI activa
 Revisar en las copias: URLs `jmanuelcorral/...` (instaladores, docs, `hub.toml`, `repository` de `package.json`, imagen del runner, trusted publishing de npm), renombrado `bond-app` → `bond-orchestrator` en el orquestador, y destino de publicación (scope npm de la organización o solo pre-releases). Activar Actions cuando la CI no pueda publicar en los canales actuales.
 
 ### A4. bond-docs
@@ -169,3 +169,11 @@ Releases en GitHub para Linux, macOS Apple Silicon y Windows (Zig para ghostty; 
   - Sin verificar: la imagen del runner con hc 0.1.22 no se ha reconstruido (comparte etiqueta con los runs vivos y el disco está al 99%); hay que reconstruirla y pasar los e2e antes del corte.
   - bond no instala hc por su cuenta: nada que fijar ahí.
   - Subir hc en el futuro: cambiar `brand::CORE_VERSION` y los instaladores de Bond, `HC_VERSION` y el Dockerfile (con checksums) del orquestador, probar y publicar.
+- 2026-12-04: A3 + CI.
+  - Decisión nueva: todo se instala con npm/npx; bond es `@bond-labs-hq/bond`; sin binarios de bond, instaladores curl, Homebrew ni AUR; la imagen del runner instala bond con npm a versión fijada (sustituye a D-H). Las actualizaciones internas (`bond update`, `bond-orchestrator update`, avisos de versión nueva) leen npm; Bond (app de escritorio) sigue con sus releases de GitHub.
+  - bond, rama `a3-npm-only` (PR bond-labs-hq/bond#2, sobre #1): paquete `@bond-labs-hq/bond`, fuera binarios, `install.{sh,ps1}`, `packaging/`, `brew.yml`; `bond update` por npm; CI construye y prueba el paquete npm en los tres sistemas; decisión propia `2026-12-04-bond-se-publica-como-bond-labs-hq-bond-y-solo-se-instala-con-npm-npx` sustituye a la de `@jmanuelcorral/bond`. `bun test` 839/839.
+  - bond-orchestrator, rama `a3-org` (PR bond-labs-hq/bond-orchestrator#3, sobre #2): setup/update instalan bond con npm y retiran `@jmanuelcorral/bond` global (un bond de Homebrew o binario no se borra: se avisa); avisos de versión y doctor contra npm; imagen del runner con `@bond-labs-hq/bond@<BOND_VERSION>`; URLs a la organización; decisión propuesta `2026-12-04-migracion-de-bond-a-bond-labs-hq-bond-en-setup-y-update`. `npm test` 655/655.
+  - Fork `bond-app`: la CI de upstream compilaba `-p herdr-app` y miraba `master`; arreglado en `b2-identity` (PR #1) y propagado con merges; `release.yml` de upstream (firma de herdr) borrado; pruebas de mods en CI desde `b7-mod-tests` (Node 24).
+  - Actions activado en bond-app, bond-orchestrator y bond; desactivados `release` (los tres que lo tienen), `brew` y `pages` de bond. bond-hub sin workflows. Sin secretos en la organización: ningún workflow puede publicar.
+  - Bloqueos antes de publicar: crear el scope `@bond-labs-hq` en npmjs con trusted publishing (bond y bond-orchestrator); hasta entonces setup, update y la imagen del runner no pueden instalar bond.
+  - Pendiente: `hub.toml` de bond-hub sigue apuntando a `jmanuelcorral` (se cambia en el corte); bond tiene deriva previa en 4 skills de `.agents/skills` (`bond sync --check`).
