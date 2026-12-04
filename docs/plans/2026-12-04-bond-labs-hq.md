@@ -34,6 +34,45 @@ Que bond viva en la organización `bond-labs-hq` sin romper a quien lo usa hoy: 
 - `bond-labs-hq/bond-app` es un fork público de `herdrdev/herdr-app` que sigue a upstream: `master` es copia exacta de upstream y el trabajo propio va en `main` (rama por defecto); herdr-core sigue siendo el de upstream.
 - `bond-labs-hq/bond-docs` tiene la web nueva y la documentación (Pages de la organización); sustituye al `pages.yml` de bond tras el corte.
 
+## Inventario B2/B3 (fork en `5878172`, revisado)
+
+Huella: «herdr» aparece unas 2.300 veces en 264 ficheros; la mayoría en `vendor/` (gpui, zed: no se toca), `crates/herdr-shell`, `defaults/mods` y la API `defaults/herdr.d.ts`. Regla: se cambia lo que ve la persona y lo que choca con un herdr-app instalado; los nombres internos (crates, `herdr.d.ts`, variables `HERDR_*`) se quedan para que el merge de upstream siga siendo barato.
+
+Revisión del usuario (2026-12-04): «1. io.github 2. abrir una issue en github 3. Notas de bond 4. quitalo ya».
+
+### Identidad (B2)
+
+| Qué | Hoy | Dónde | Propuesta |
+|---|---|---|---|
+| Paquete y binario | `herdr-app` | `Cargo.toml:12`, `scripts/package`, `justfile` | `bond-app` |
+| Bundle macOS | `Herdr.app`, `dev.herdr.app`, icono `Herdr` | `scripts/package:83-90`, `scripts/install-macos:20-27`, `src/update.rs:48`, `src/core_bin/cli_link.rs` | `Bond.app`, `io.github.bond-labs-hq.app` |
+| App id (Wayland/X11) | `herdr-app` | `src/main.rs:279`, `src/setup.rs:81`, `StartupWMClass` en `distribution/install.sh:101` y `scripts/install-linux:23` | `bond-app` |
+| Carpeta de configuración | `~/.config/herdr-app` (`HERDR_APP_HOME`) | `src/mods.rs:68` | `~/.config/bond-app`; la variable se queda |
+| Socket de control | `<config>/herdr-app.sock` | `src/control.rs:16` | sale de la carpeta; renombrar a `bond-app.sock` |
+| Enlace CLI | `~/.local/bin/herdr-app` | `src/core_bin/cli_link.rs:20` | `~/.local/bin/bond-app` |
+| Documento en el core | `doc "herdr-app"` | `src/mirror_sync.rs:77,95` | `bond-app`: si no, bond-app y herdr-app sobre el mismo core comparten espacios y pestañas |
+| Iconos | `assets/icons/Herdr.icns`, `herdr-app.ico`, `herdr-ui-icon-clean.{png,svg}` | `assets/icons` | logo de bond (`bond-orchestrator/app/brand`) |
+| Textos con «Herdr» | ~70 en `src` (comandos, avisos, `keys.rs`), `defaults/frame` (welcome 8, settings 7, palette 2), mods `menu`, `sheet-side`, `workspace-chrome` | | «Bond» en lo visible; descripciones de `src/commands.rs` también (las lee la paleta y `do`) |
+| Layouts y temas de serie | `main` (Herdr), `terminals`, `win98`; temas `atom-one-dark`, `win98` | `defaults/layouts`, `defaults/themes` | `bond` por defecto con `bond-light`/`bond-dark`; `win98` (layout, tema y mod) fuera ya en B2 |
+
+Se mantiene a propósito: la verificación de firma de herdr-core (`dev.herdr.core`, `src/core_bin.rs:325`), su instalación y actualización desde `releases.herdr.dev/core` (`src/core_bin.rs:238,330`, `src/setup.rs:23,27`, `src/update.rs:222`) y las rutas `herdr-core` del core: se usa el core de upstream.
+
+### Conexiones con herdr.dev (B3)
+
+Hoy telemetría, feedback y actualizador solo se activan en builds con `HERDR_APP_RELEASE` (lo pone `scripts/package:57`). Las releases de bond necesitan esa bandera para el actualizador, así que hay que separar las tres cosas:
+
+- Telemetría (`src/telemetry.rs`, `telemetry.herdr.dev/v1/report`): apagada siempre (sin endpoint por defecto); se quitan el ajuste y el consentimiento de la interfaz.
+- Feedback (`src/feedback.rs`, `telemetry.herdr.dev/v1/feedback`; `defaults/frame/feedback`): abre una issue en `bond-labs-hq/bond-app` en vez de enviar.
+- Actualizador de la app (`src/update.rs`, `releases()` = `releases.herdr.dev`): dos orígenes, la app desde las releases de bond y el core desde `releases.herdr.dev/core`. Hoy comparten `HERDR_RELEASES_URL`.
+- Notas de versión (`src/update_notes.rs`, `defaults/frame/whatsnew`, `media.herdr.dev`): las de bond (CHANGELOG del fork).
+- Instaladores (`distribution/install.{sh,ps1}`, `src/setup.rs:20,22`): los de bond; siguen instalando herdr-core de upstream.
+- Enlaces a `herdr.dev` y `herdr.dev/layouts` en la interfaz: a `bond-docs`.
+- CI (`.github/workflows/ci.yml`, `release.yml`): revisar antes de activar Actions.
+
+### Efecto en bond-orchestrator y bond
+
+El orquestador nombra `herdr-app` en 45 ficheros: instala herdr-app desde `releases.herdr.dev/app/latest.json` (`src/core/setup-install.ts:42`), copia layout y mods a `~/.config/herdr-app` (`HERDR_APP_HOME`), llama a `herdr-app do|commands|check` y las pruebas `tests/ui` usan `herdr-app check --print-spec`. bond (`lib`) nombra `herdr-app` en `config` y el setup. Todo esto cambia en B7, no antes: hasta el corte siguen usando herdr-app.
+
 ## Fases
 
 ### A1. Organización — hecho
@@ -78,3 +117,4 @@ Releases en GitHub para Linux, macOS Apple Silicon y Windows (Zig para ghostty; 
 - 2026-12-04: A2 hecho. `bond-labs-hq/bond` (público, 1 rama, 43 tags), `bond-labs-hq/bond-orchestrator` (público, desde bond-app, 2 ramas, 39 tags) y `bond-labs-hq/bond-hub` (privado). Actions desactivadas y 0 ejecuciones; remoto `labs` en los clones locales de bond, bond-app y bond-hub.
 - 2026-12-04: B1 hecho. `bond-labs-hq/bond-app` es fork público de `herdrdev/herdr-app` (con todas sus ramas y 17 tags), Actions desactivadas y rama `upstream` en `5878172` (= `master` de upstream). Sincronizar desde un clon local: `git fetch upstream && git push origin upstream/master:upstream`; o `gh repo sync bond-labs-hq/bond-app -b master` para `master`.
 - 2026-12-04: modelo de ramas del fork: `main` creada desde `master` (`5878172`) y por defecto; rama `upstream` borrada. Traer upstream: `gh repo sync bond-labs-hq/bond-app -b master` y luego merge de `master` en `main`. Clon local en `~/gitrepos/bond-app-next` (sin submódulos todavía).
+- 2026-12-04: B2 y B3 hechos en `bond-app` rama `b2-identity` (`0f5bcc2`, sin push): nombres en `src/brand.rs`, iconos de bond, `~/.config/bond-app`, documento del core `bond-app`, telemetría sin endpoint, feedback por issue de GitHub, actualizador de la app desde las releases de GitHub y del core desde herdr.dev, notas en `CHANGELOG.bond.md`, `win98` fuera, avisos y docs regenerados, README y `FORK.md`. Pruebas: Rust todas en verde (697 app, 743 herdr-shell e integración); bun 247/248 (`spaces.test.ts` falla igual en `master` de upstream en esta máquina); `docs-check` en verde. Pendiente: instaladores de `distribution/` y workflows de release (B6), layout y mods de bond de serie (B4). Herramientas: Zig 0.16.0 en `~/.local/opt`, cargo-about 0.9.3. Ojo: un build de depuración completo ocupa ~30 GB; usar `CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0` (~3 GB).
