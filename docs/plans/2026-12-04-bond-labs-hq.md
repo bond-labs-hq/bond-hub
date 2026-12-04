@@ -136,7 +136,7 @@ Con una lista cerrada, revisada por el usuario antes de borrar:
 - Imagen del runner: hc fijado a esa versión (`runner/versions.env`).
 - Subir hc es una tarea explícita: probar, cambiar la versión en los cuatro sitios y publicar.
 
-### B6. Builds y releases
+### B6. Builds y releases — en PR (bond-app #5, bond-orchestrator #4)
 Releases en GitHub para Linux, macOS Apple Silicon y Windows (Zig para ghostty; firma y notarización en macOS).
 
 ### B7. bond usa la app nueva (en curso)
@@ -178,3 +178,8 @@ Releases en GitHub para Linux, macOS Apple Silicon y Windows (Zig para ghostty; 
   - Bloqueos antes de publicar: crear el scope `@bond-labs-hq` en npmjs con trusted publishing (bond y bond-orchestrator); hasta entonces setup, update y la imagen del runner no pueden instalar bond.
   - Pendiente: `hub.toml` de bond-hub sigue apuntando a `jmanuelcorral` (se cambia en el corte); bond tiene deriva previa en 4 skills de `.agents/skills` (`bond sync --check`).
 - 2026-12-04: CI en verde en las tres pilas de PR. bond-app #1–#4 y bond-orchestrator #1–#3 en verde (Linux, macOS, Windows). bond #1 y #2 fallaban en 9 pruebas que ya fallaban en `jmanuelcorral/bond` `main` desde el 27-11 (setup sin agente instalado, commits sin identidad de git) y 8 más solo en Windows (simuladores en shell POSIX); bond #3 (`ci-green`, sobre #2) lo arregla: `pi` falso en el PATH, identidad propia en los commits de prueba, esos simuladores saltados en Windows como ya lo estaban los de npm, y `bond sync` de 4 skills con deriva. Las #1 y #2 quedan en verde al fusionar la pila.
+- 2026-12-04: B6. Decisiones del usuario: primera versión de Bond **1.0.0** («1.0.0»; los tags heredados de herdr v0.1.x se quedan y no chocan) y **sin firma por ahora** («Sin firma por ahora (Recomendado)»: macOS ad hoc, Windows sin firmar).
+  - Fork `bond-app`, rama `b6-releases` (PR #5, sobre #4): `release.yml` nuevo; construye linux-x86_64, linux-aarch64, macos-aarch64 y windows-x86_64 con `scripts/package`; un tag `v*` publica una release de GitHub con `bond-app-<target>.tar.gz`, `latest.json` (URLs `releases/download/v<versión>/…`; lo leen el actualizador, los instaladores y el setup del orquestador desde `releases/latest/download/latest.json`), `changelog.md` (de `CHANGELOG.bond.md`) e instaladores; las PR que tocan empaquetado construyen las cuatro plataformas sin publicar. `distribution/install.{sh,ps1}` leen el manifiesto de GitHub. Cargo 1.0.0. Pruebas locales en verde; los builds reales los comprueba la PR.
+  - bond-orchestrator, rama `b6-bond-1-0` (PR #4, sobre #3): `MIN_BOND_APP_VERSION` 1.0.0. 655/655.
+  - Para publicar Bond 1.0.0: fusionar la pila del fork en `main` y empujar el tag `v1.0.0` desde `main`.
+  - Pendiente: firma de macOS (Apple Developer y notarización) y de Windows cuando haya cuentas.
