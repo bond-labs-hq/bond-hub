@@ -2,8 +2,8 @@
 name: "2026-12-07-bond-bienvenida-temas-idioma"
 description: "Bond: bienvenida sin el paso de AGENTS.md, icono de robot para Agentes, tema y tamaño de letra en la bienvenida con la apariencia que sigue al tema, e idioma elegible (español/inglés) con toda la interfaz traducida"
 created_at: "2026-12-07T10:30:00Z"
-has_completed_all_phases: false
-last_implementation_at: null
+has_completed_all_phases: true
+last_implementation_at: "2026-12-07T15:00:00Z"
 ---
 
 # Bond: bienvenida, temas e idioma
@@ -13,7 +13,8 @@ last_implementation_at: null
 - Identificador del plan: `bond-bienvenida-temas-idioma`.
 - Fuente: conversación del 2026-12-07, tras probar Bond 1.0.2 («quitaria el ultimo paso (no quiero que la gente cambie el AGENTS.md) […] me gusta mas el del robot […] En el paso del appearance, seleccionaria el tema, y el tamaño de letra […] si seleccionas un tema oscuro, por defecto sea siempre oscuro […] creo que super importante que trabajemos en las traducciones […] Podemos seleccionar el idioma en el welcome?»).
 - Revisión: `bond-labs-hq/bond-app` `main` en 1.0.2 (bienvenida de Bond, #10; scroll en diálogos, #11).
-- Aprobación: decisiones del usuario el 2026-12-07 (ver «Decisiones»); falta el visto bueno para empezar F1.
+- Aprobación: decisiones del usuario el 2026-12-07 (ver «Decisiones»); «si, empieza por la fase 1» y «quiero que la siguiente version tenga todo lo que te he pedido».
+- **Hecho (2026-12-07):** las cinco fases salen juntas en **Bond 1.1.0** (bond-app #13 y #14) y **bond-orchestrator 0.5.0** (#8). Pendiente conocido: el menú «Window» de macOS en inglés (gpui lo reconoce por su nombre), placeholders que cambian de idioma al reabrir, títulos de `mod.json` en inglés.
 
 ## Objetivo
 
