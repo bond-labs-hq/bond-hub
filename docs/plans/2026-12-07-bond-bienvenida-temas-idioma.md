@@ -13,7 +13,7 @@ last_implementation_at: null
 - Identificador del plan: `bond-bienvenida-temas-idioma`.
 - Fuente: conversación del 2026-12-07, tras probar Bond 1.0.2 («quitaria el ultimo paso (no quiero que la gente cambie el AGENTS.md) […] me gusta mas el del robot […] En el paso del appearance, seleccionaria el tema, y el tamaño de letra […] si seleccionas un tema oscuro, por defecto sea siempre oscuro […] creo que super importante que trabajemos en las traducciones […] Podemos seleccionar el idioma en el welcome?»).
 - Revisión: `bond-labs-hq/bond-app` `main` en 1.0.2 (bienvenida de Bond, #10; scroll en diálogos, #11).
-- Aprobación: pendiente (ver «Preguntas abiertas»).
+- Aprobación: decisiones del usuario el 2026-12-07 (ver «Decisiones»); falta el visto bueno para empezar F1.
 
 ## Objetivo
 
@@ -39,7 +39,7 @@ Que la primera experiencia de Bond sea coherente: una bienvenida de tres página
 
 1. **Qué es Bond** — arriba, el **idioma** (Español / English); se aplica al momento, también a la propia bienvenida.
 2. **Prepara tu entorno** — agentes e imagen (como en 1.0.2).
-3. **Tu Bond** — **tema** (lista de los instalados con su muestra de color; «Bond» es el par claro/oscuro) y **tamaño de letra**; debajo, «tus agentes siguen trabajando» (herdr-core) en una línea, y el atajo de la paleta.
+3. **Tu Bond** — **tema** (los instalados con su muestra de color, «Bond» es el par claro/oscuro, y la rejilla de terminalcolors.com, que se descarga al elegir) y **tamaño** (zoom); debajo, «tus agentes siguen trabajando» (herdr-core) en una línea, y el atajo de la paleta.
 
 Se quitan la página «Make it yours», la línea de `AGENTS.md` y la mención a otros layouts. El atajo de la paleta pasa a la página 3; feedback queda en Ajustes.
 
@@ -93,9 +93,10 @@ Orden: F1 se puede hacer ya y no depende de nada; F2 antes de F3–F5; F3 y F4 p
 - **Tests que buscan texto literal** (`tests/mods`, `render_tests.rs`): habrá que fijar el idioma en los tests o buscar por clave.
 - **Temas descargados**: un tema de terminalcolors.com sin variante decide su apariencia por su fondo; un fondo intermedio puede caer en el lado equivocado (umbral de luminancia ajustable).
 
-## Preguntas abiertas
+## Decisiones
 
-1. **Tamaño de letra**: ¿el `zoom` de toda la app (lo que hay ahora), la letra de los terminales (`font_size`) o los dos?
-2. **Temas en la bienvenida**: ¿solo los instalados (Bond, atom-one-dark y los ya descargados) o también la rejilla de terminalcolors.com que se descargan al elegirlos?
-3. **Idioma por defecto**: ¿el del sistema (propuesto) o español siempre?
-4. **Orquestador (F5)**: ¿entra en este plan o se deja para después?
+- **Tamaño de letra** = el `zoom` de toda la app (usuario: «Todo Bond (zoom)»).
+- **Temas en la bienvenida**: los instalados **y** la rejilla de terminalcolors.com, que se descargan al elegirlos (usuario: «También la rejilla para descargar»). Sin red, solo los instalados.
+- **Idioma por defecto**: el del sistema (usuario: «El del sistema»).
+- **Orquestador**: entra como F5 (usuario: «Sí, como fase 5»).
+- Registradas en `docs/decisions/`: `2026-12-07-el-tema-decide-la-apariencia-…`, `2026-12-07-bond-se-traduce-a-espanol-e-ingles-…`, `2026-12-07-la-bienvenida-de-bond-tiene-tres-paginas-…`.
