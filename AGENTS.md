@@ -30,6 +30,7 @@ sesión, cambia `hub.toml` y pasa `bond sync`.
 | bond-hub *(el hub)* | `.` | main | - | - | - |
 | bond | `repos/bond` | main | symlink | - | - |
 | bond-app | `repos/bond-app` | main | symlink | - | - |
+| bond-orchestrator | `repos/bond-orchestrator` | main | symlink | - | Orquestador: servidor local, engine de runs y loop de bond |
 
 ### Reglas del hub
 

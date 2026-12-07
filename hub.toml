@@ -12,3 +12,10 @@ url   = "https://github.com/bond-labs-hq/bond-app.git"
 path  = "repos/bond-app"
 base  = "main"
 link  = "symlink"
+
+[repos.bond-orchestrator]
+url   = "https://github.com/bond-labs-hq/bond-orchestrator.git"
+path  = "repos/bond-orchestrator"
+base  = "main"
+link  = "symlink"
+description = "Orquestador: servidor local, engine de runs y loop de bond"
