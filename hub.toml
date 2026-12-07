@@ -12,3 +12,9 @@ url   = "https://github.com/jmanuelcorral/bond-app.git"
 path  = "repos/bond-app"
 base  = "main"
 link  = "symlink"
+
+[repos.bond-docs]
+url   = "https://github.com/bond-labs-hq/bond-docs.git"
+path  = "repos/bond-docs"
+base  = "main"
+link  = "symlink"
