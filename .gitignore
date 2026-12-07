@@ -1,7 +1,8 @@
-
 /.bond/hub.local.toml
 /repos/bond
 
 /repos/bond-app
+
+/repos/bond-orchestrator
 
 /repos/bond-docs
