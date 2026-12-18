@@ -145,6 +145,17 @@ Resueltas también en la conversación del 2026-12-15:
 - Pendiente de revisión humana (no bloquea): verificación visual de la UI (botón «Supervisor» junto a «Agentes», panel, ajustes, check «Supervisable» en el alta) con un orquestador y hc reales — los agentes la probaron estáticamente (mods.test/herdr-app check) sin hc real.
 - Limitación conocida de P0 (anotada por los devs): si el terminal hc del supervisor muere, la sesión se reinventa sin reanudar la sesión anterior del agente; el «siempre el mismo» pleno (--resume) queda para P1.
 
+### Prueba real (2026-12-18, post-integración)
+
+Recorrido con el orquestador del repo (puerto 6969, data-dir `~/.bond-app`) y la sesión del supervisor viva (hc `t55`):
+
+- Ajustes P0-P3 vía API; sesión persistente arrancada; skill `AGENTS.md` generado (0600).
+- «¿Cómo vamos?» → informe-resumen por proyecto en el chat **y guardado como artefacto** (`POST /reports`, id `7c60fd6f…`).
+- Cola de propuestas: nudge propuesto por el supervisor → `pending` (`destructive:false`) → aprobado por API → `executed` (el nudge llegó al terminal `t44`); auditoría `supervisor.action` ×2 y `supervisor.report` ×1.
+- Vigilia: despertar manual OK (digest «sin problemas»); **despertar automático real a las 14:02 UTC**: detectó el run del ticket «Feature Modo Supervisor» en espera, ejecutó un nudge con actor `vigilia` y lo contó en `actions_in_night` — el caso de uso original (Bond desatendido) verificado en vivo.
+- UI: mods del repo sincronizados a `~/.config/bond-app/mods` (home real de la app de escritorio; `app:install` por defecto apunta a `~/.config/herdr-app`); backup en `/tmp/bond-app-mods-backup-20261218`. Pendiente de confirmación visual: botón «Supervisor», panel Factoría, cola y ajustes.
+- Anotación del propio recorrido: quedaba pte. confirmación del usuario del botón Supervisor en la UI al momento del despertar automático de la vigilia.
+
 ## Scope and exclusions
 
 - **Incluye**: agente supervisor persistente (configurable en Ajustes), botón de UI junto a Agentes, superficie de control (API+hc+skill), supervisión/ayuda/informes interactivos, vigilia nocturna (P2, con guardas), flag `supervisable`, auditoría.
