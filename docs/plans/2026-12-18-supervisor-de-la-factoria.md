@@ -52,9 +52,9 @@ Decisiones aprobadas por el usuario el 18 de diciembre de 2026, una por fase.
 - Repos: bond-app
 - Dependencias: P1 integrada, verificada y aprobada en revisión técnica.
 - Contrato visible: lateral global con resumen compacto y decisiones por delante de los controles secundarios. Usar los recursos actuales de status, actions, vigilia, reports y settings.
-- [ ] Mostrar ticket, motivo, efecto, destino y resultado de cada propuesta. Permitir ir al ticket correcto y regresar al Supervisor. Conservar aprobación o rechazo explícitos, detalles de delegación y advertencia de destructivas incluso con YOLO.
-- [ ] Mantener visibles los pendientes sin robar el foco. Ofrecer historial, informes, vigilia y ajustes bajo demanda. Mostrar errores parciales o datos desconocidos sin confundirlos con cero pendientes.
-- [ ] Probar y documentar el recorrido y presentar resultados para revisión.
+- [x] Mostrar ticket, motivo, efecto, destino y resultado de cada propuesta. Permitir ir al ticket correcto y regresar al Supervisor. Conservar aprobación o rechazo explícitos, detalles de delegación y advertencia de destructivas incluso con YOLO.
+- [x] Mantener visibles los pendientes sin robar el foco. Ofrecer historial, informes, vigilia y ajustes bajo demanda. Mostrar errores parciales o datos desconocidos sin confundirlos con cero pendientes.
+- [x] Probar y documentar el recorrido y presentar resultados para revisión.
 - Aceptación: desde una conversación se puede identificar y resolver una propuesta una sola vez, ver el resultado y seguir escribiendo. Abrir un ticket no envía mensajes ni aprueba nada. Un ticket que ya no existe se indica sin cambiar a otro. Sin pendientes el lateral sigue siendo útil. Los detalles caben en un lateral estrecho con desplazamiento.
 - Verificación: controles comunes de app, casos con dos tickets, red caída, cola vacía, delegación, destructiva y doble clic. Ante fallo de envío, consultar el estado antes de reintentar.
 
@@ -81,12 +81,12 @@ Revisión independiente de cada diff y de los resultados antes de integrar. Cons
 | Fase | Implementación | Verificación | Revisión técnica | Aceptación humana | Evidencia |
 | --- | --- | --- | --- | --- | --- |
 | P1 | implemented | passed | approved | pendiente | 3382360 → merge f6e6e84 en bond-app; informe dev y revisión en runs/ de este hub; verificación visual pendiente de revisión humana |
-| P2 | pending | not_run | pending | pendiente | — |
+| P2 | implemented | passed | approved | pendiente | 78fecd7 → merge fb8dc07 en bond-app; informe dev y revisión en runs/ de este hub; verificación visual pendiente de revisión humana |
 | P3 | pending | not_run | pending | pendiente | — |
 
 ## Siguiente paso
 
-Ejecutar P2 con plan-loop en bond-app (dependencia de P1 cumplida: integrada, verificada y aprobada en revisión técnica). El orquestador del loop actualiza este plan al integrar cada fase.
+Ejecutar P3 con plan-loop (dependencia de P2 cumplida: integrada, verificada y aprobada en revisión técnica). Toca bond-orchestrator y bond-app; el contrato aditivo `attention` del plan coordina ambos repos. El orquestador del loop actualiza este plan al integrar cada fase.
 
 ## Evidencia
 
@@ -95,3 +95,8 @@ Ejecutar P2 con plan-loop en bond-app (dependencia de P1 cumplida: integrada, ve
 - P1 · revisión técnica: stuart (gufo-inkling), rama `plan/supervisor-de-la-factoria-p1-rev`; veredicto APROBADA con 5 hallazgos menores no bloqueantes (doble notify en doble clic; «Volver» no restaura el estado oculto del lateral; faltan tests de la secuencia arranque→colocación y de cambio-de-vista-prevalece; fallback de resize del board; @types/node ausente en el entorno del revisor, preexistente). Informe en `docs/decisions/runs/2026-12-18-stuart-revisa-solo-el-diff-d47eb8a-plan-supervi.md`.
 - P1 · integración: merge `--no-ff` f6e6e84 en main de bond-app; verificación reejecutada en main con el mismo resultado.
 - P1 · pendiente de revisión humana: verificación visual en ventana real (stack agents-body, terminal.keep del supervisor cuando el espacio mostrado es el de un run, foco de pane.focus en el retorno).
+- P2 · desarrollo: kevin (gufo-qwen4), rama `plan/supervisor-de-la-factoria-p2`, commit 78fecd7 (base f6e6e84); informe en `docs/decisions/runs/2026-12-18-kevin-implementa-solo-la-fase-p2-decisiones-y.md`; 2 decisiones proposed viajan en la rama (lateral prioriza resumen/decisiones delante y secundarias plegadas; «Ir al ticket» viaja como señal shared atendida por bond-board).
+- P2 · verificación (orquestador, en el worktree y tras el merge en main de bond-app): `npm run typecheck` OK; `npm test` 663/663 y `npm run test:ui` 195/195 (10 nuevas) con HOME temporal.
+- P2 · revisión técnica: stuart (gufo-inkling), rama `plan/supervisor-de-la-factoria-p2-rev`; veredicto APROBADA con 4 hallazgos menores no bloqueantes (señal goto reclamada antes de procesar; «Ir al ticket» sobre Ready sin run abre el diálogo de launch; secciones stale muestran datos viejos sin marcar error; ticket_id sin trim). Informe en `docs/decisions/runs/2026-12-18-stuart-revisa-solo-el-diff-f6e6e84-plan-supervi.md`.
+- P2 · integración: merge `--no-ff` fb8dc07 en main de bond-app; verificación reejecutada en main con el mismo resultado.
+- P2 · pendiente de revisión humana: verificación visual en ventana real (anchura del lateral, tooltips).
