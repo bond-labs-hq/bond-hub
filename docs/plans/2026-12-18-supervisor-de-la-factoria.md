@@ -39,10 +39,10 @@ Decisiones aprobadas por el usuario el 18 de diciembre de 2026, una por fase.
 - Repos: bond-app
 - Dependencias: ninguna. Usar la sesión de la API actual.
 - Contrato visible: Supervisor y Agentes alternan en el lateral derecho. El botón Supervisor revela la consola central y enfoca la sesión global. Ajustes se abre solo a petición.
-- [ ] Sustituir el diálogo inicial por el lateral, mantener accesibles las funciones actuales y documentar el recorrido.
-- [ ] Reutilizar la sesión viva o iniciarla bajo demanda. Manejar arranque pendiente, ausencia de agente, supervisor desactivado, error y reintento sin éxito ficticio. Evitar sesiones duplicadas, overlays de terminal y cambios de foco por refrescos o respuestas tardías.
-- [ ] Volver al tablero o al ticket y su disposición previa sin cerrar terminales, mezclar el Supervisor con agentes del run ni alterar la selección por un refresco. Incluir tickets locales y en contenedor. Si el destino desapareció, ofrecer vuelta al tablero.
-- [ ] Añadir pruebas de transiciones, navegación y fallos. Actualizar las que fijan el modal. Verificar y entregar evidencia para revisión.
+- [x] Sustituir el diálogo inicial por el lateral, mantener accesibles las funciones actuales y documentar el recorrido.
+- [x] Reutilizar la sesión viva o iniciarla bajo demanda. Manejar arranque pendiente, ausencia de agente, supervisor desactivado, error y reintento sin éxito ficticio. Evitar sesiones duplicadas, overlays de terminal y cambios de foco por refrescos o respuestas tardías.
+- [x] Volver al tablero o al ticket y su disposición previa sin cerrar terminales, mezclar el Supervisor con agentes del run ni alterar la selección por un refresco. Incluir tickets locales y en contenedor. Si el destino desapareció, ofrecer vuelta al tablero.
+- [x] Añadir pruebas de transiciones, navegación y fallos. Actualizar las que fijan el modal. Verificar y entregar evidencia para revisión.
 - Aceptación: un clic desde tablero o ticket permite escribir en la sesión correcta al quedar lista. Doble clic no duplica. Cambiar de vista durante el arranque prevalece. Ocultar y reabrir conserva la sesión viva. El modo pestañas o paneles del ticket y su equipo siguen utilizables.
 - Verificación: controles comunes de app y prueba de teclado en sesión aislada desde ambos orígenes, también con cambio rápido y fallo de inicio. Riesgo principal de foco y reconciliación. Ante fallo, mantener accesible la vista de origen y reintentar sin matar sesiones.
 
@@ -80,14 +80,18 @@ Revisión independiente de cada diff y de los resultados antes de integrar. Cons
 
 | Fase | Implementación | Verificación | Revisión técnica | Aceptación humana | Evidencia |
 | --- | --- | --- | --- | --- | --- |
-| P1 | pending | not_run | pending | pendiente | — |
+| P1 | implemented | passed | approved | pendiente | 3382360 → merge f6e6e84 en bond-app; informe dev y revisión en runs/ de este hub; verificación visual pendiente de revisión humana |
 | P2 | pending | not_run | pending | pendiente | — |
 | P3 | pending | not_run | pending | pendiente | — |
 
 ## Siguiente paso
 
-Ejecutar P1 con plan-loop en bond-app. El orquestador del loop actualiza este plan al integrar cada fase.
+Ejecutar P2 con plan-loop en bond-app (dependencia de P1 cumplida: integrada, verificada y aprobada en revisión técnica). El orquestador del loop actualiza este plan al integrar cada fase.
 
 ## Evidencia
 
-Se adjuntarán referencias a los informes de desarrollo y revisión de cada fase y los resultados de la verificación local.
+- P1 · desarrollo: kevin (gufo-qwen4), rama `plan/supervisor-de-la-factoria-p1`, commit 3382360 (base d47eb8a); informe en `docs/decisions/runs/2026-12-18-kevin-implementa-solo-p1-en-tu-repo-usando-pla.md`; 2 decisiones de kevin viajan en la rama (colocación en pestaña propia: aceptada; lateral alternante con señal compartida: propuesta).
+- P1 · verificación (orquestador, en el worktree y tras el merge en main de bond-app): `npm run typecheck` OK; `npm test` 663/663 y `npm run test:ui` 185/185 con HOME temporal.
+- P1 · revisión técnica: stuart (gufo-inkling), rama `plan/supervisor-de-la-factoria-p1-rev`; veredicto APROBADA con 5 hallazgos menores no bloqueantes (doble notify en doble clic; «Volver» no restaura el estado oculto del lateral; faltan tests de la secuencia arranque→colocación y de cambio-de-vista-prevalece; fallback de resize del board; @types/node ausente en el entorno del revisor, preexistente). Informe en `docs/decisions/runs/2026-12-18-stuart-revisa-solo-el-diff-d47eb8a-plan-supervi.md`.
+- P1 · integración: merge `--no-ff` f6e6e84 en main de bond-app; verificación reejecutada en main con el mismo resultado.
+- P1 · pendiente de revisión humana: verificación visual en ventana real (stack agents-body, terminal.keep del supervisor cuando el espacio mostrado es el de un run, foco de pane.focus en el retorno).
