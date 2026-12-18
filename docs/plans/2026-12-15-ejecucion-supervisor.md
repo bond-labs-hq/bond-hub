@@ -2,7 +2,7 @@
 name: "2026-12-15-ejecucion-supervisor"
 description: "Supervisor: agente persistente con control de la factoría Bond — supervisa tickets, ayuda si se cuelgan, informes de status; ambición: hacer todo lo que se hace desde la UI. Borrador para refinar."
 created_at: "2026-12-15T00:00:00Z"
-last_implementation_at: null
+last_implementation_at: "2026-12-18T11:24:24Z"
 has_completed_all_phases: false
 ---
 
@@ -103,6 +103,24 @@ Resueltas también en la conversación del 2026-12-15:
 - ~~Agente por defecto~~ → **configurable al arranque de bond y en Ajustes**.
 - ~~Lista de «destructivo»~~ → cancelar/terminar run, borrar (ticket/run/rama), merge/entregar PR, cambiar presupuesto/timeout, parar un loop.
 - ~~UX de autorizaciones~~ → cola de propuestas en el panel del supervisor + aviso cuando haya alguna pendiente.
+
+## Progress
+
+| Fase | Implementación | Verificación | Integración | Aceptación humana |
+| --- | --- | --- | --- | --- |
+| P0 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `a1284d5` (merge de `plan/ejecucion-supervisor-p0`, commits 3541199 + 04f8bd5); bond-app `25de19b` (merge, commits 87fb547 + 2c0a5b6) | pendiente |
+| P1 | pending | - | - | - |
+| P2 | pending | - | - | - |
+| P3 | pending | - | - | - |
+
+### Evidence P0
+
+- Verificación ejecutada en main (no en worktree): bond-orchestrator `npm run typecheck` limpio y `npm test` 726/728 (los 2 fallos son preexistentes de entorno en `tests/unit/p3-debt.test.ts`, confirmados también en main); bond-app `npm run typecheck` limpio, `npm run test:ui` 158/158 y `npm test` 661/663 (mismos 2 preexistentes).
+- Dos rondas de revisión (rev1: CAMBIOS_REQUERIDOS en orchestrator — carrera de `session/start` [ALTO], runs finished en el status, falta test post-reinicio; rev2: APROBADA en ambos repos). Correcciones: `04f8bd5` (orchestrator) y `2c0a5b6` (app).
+- Runs del loop en la memoria de decisiones del hub: `docs/decisions/runs/2026-12-18-{kevin,stuart,bob,dave}-*.md` (8 runs: implementación, revisión r1, corrección, revisión r2 por repo).
+- Previo al loop: integrado en main del orquestador el incremento pre-existente del flag `supervisable` (merge `5c8f425`, rama `team/supervisor-p0`, commit `dc93dd9`), verificado por el orquestador (typecheck verde; tests sin regresión).
+- Pendiente de revisión humana (no bloquea): verificación visual de la UI (botón «Supervisor» junto a «Agentes», panel, ajustes, check «Supervisable» en el alta) con un orquestador y hc reales — los agentes la probaron estáticamente (mods.test/herdr-app check) sin hc real.
+- Limitación conocida de P0 (anotada por los devs): si el terminal hc del supervisor muere, la sesión se reinventa sin reanudar la sesión anterior del agente; el «siempre el mismo» pleno (--resume) queda para P1.
 
 ## Scope and exclusions
 
