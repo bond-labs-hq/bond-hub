@@ -2,7 +2,7 @@
 name: "2026-12-15-ejecucion-supervisor"
 description: "Supervisor: agente persistente con control de la factoría Bond — supervisa tickets, ayuda si se cuelgan, informes de status; ambición: hacer todo lo que se hace desde la UI. Borrador para refinar."
 created_at: "2026-12-15T00:00:00Z"
-last_implementation_at: "2026-12-18T11:24:24Z"
+last_implementation_at: "2026-12-18T12:55:43Z"
 has_completed_all_phases: false
 ---
 
@@ -110,8 +110,16 @@ Resueltas también en la conversación del 2026-12-15:
 | --- | --- | --- | --- | --- |
 | P0 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `a1284d5` (merge de `plan/ejecucion-supervisor-p0`, commits 3541199 + 04f8bd5); bond-app `25de19b` (merge, commits 87fb547 + 2c0a5b6) | pendiente |
 | P1 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `fbe630f` (merge de `plan/ejecucion-supervisor-p1`, commit ebbb967); bond-app `8002f4d` (merge, commit 45dacaf) | pendiente |
-| P2 | pending | - | - | - |
+| P2 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `6fd7a3a` (merge de `plan/ejecucion-supervisor-p2`, commits b0dfdee + e564d77); bond-app `aeb9196` (merge, commits 8656254 + 9145693 + 45a3512) | pendiente |
 | P3 | pending | - | - | - |
+
+### Evidence P2
+
+- Verificación ejecutada en main: bond-orchestrator typecheck limpio y `npm test` 766/768 (2 preexistentes p3-debt); bond-app typecheck limpio, `npm run test:ui` 172/172 y `npm test` 661/663 (mismos 2).
+- Dos rondas de revisión: r1 CAMBIOS_REQUERIDOS — [ALTO] `vigilAct` descartaba `params` y relaunch/resume fallaban siempre en vigilia disparando backoff falso (corregido en e564d77 con tests de éxito y documentación en el skill); r2 — orchestrator limpio, [MEDIO] la nota corregida sobre YOLO seguía gateada `.when(yolo)` en bond-app (corregida en 45a3512, verificada por el orquestador en el diff: ungating exacto de 3 líneas). Runs: `docs/decisions/runs/2026-12-18-*-p2*.md`.
+- Guardas server-side verificadas por el revisor: supervisable obligatorio, destructivas 400, topes 5/24h + noche (12h) → 429, backoff 3 fallos, actor `vigilia` en auditoría; destructivas señalizadas en el digest, nunca ejecutadas (aunque YOLO).
+- Anotado por el revisor (no bloqueante): relaunch sin `name` válido crea acción failed y consume hueco del tope 5/24h; `/vigilia/actions` no exige despertar en curso (decisión registrada en el repo).
+- Pendiente de revisión humana (no bloquea): una noche real de vigilia con hc y runs reales (temporizadores, digest al chat).
 
 ### Evidence P1
 
