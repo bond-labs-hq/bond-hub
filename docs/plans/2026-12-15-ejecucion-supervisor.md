@@ -109,9 +109,16 @@ Resueltas también en la conversación del 2026-12-15:
 | Fase | Implementación | Verificación | Integración | Aceptación humana |
 | --- | --- | --- | --- | --- |
 | P0 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `a1284d5` (merge de `plan/ejecucion-supervisor-p0`, commits 3541199 + 04f8bd5); bond-app `25de19b` (merge, commits 87fb547 + 2c0a5b6) | pendiente |
-| P1 | pending | - | - | - |
+| P1 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `fbe630f` (merge de `plan/ejecucion-supervisor-p1`, commit ebbb967); bond-app `8002f4d` (merge, commit 45dacaf) | pendiente |
 | P2 | pending | - | - | - |
 | P3 | pending | - | - | - |
+
+### Evidence P1
+
+- Verificación ejecutada en main: bond-orchestrator `npm run typecheck` limpio y `npm test` 740/742 (2 preexistentes p3-debt); bond-app typecheck limpio, `npm run test:ui` 165/165 y `npm test` 661/663 (mismos 2 preexistentes).
+- Una ronda de revisión, veredicto APROBADA en ambos repos (runs `docs/decisions/runs/2026-12-18-{kevin,stuart}-revisa-la-fase-p1-*.md`). Hallazgos no bloqueantes anotados para pulido (P3): badge de pendientes puede quedar rancio con el orquestador caído (bond-supervisor/main.js ~124-133; en fallo, ocultar badge o marcarlo «desconocido»); typo ES/EN en el skill empaquetado (supervisor-skill.ts ~104); falta test de persistencia del tope tras reinicio; con YOLO una propuesta emite dos eventos supervisor.action (pending→executed), documentar o deduplicar.
+- Hueco conocido asumido por diseño (anotado por el revisor): las guardas de destructivas en P1 son convención del skill + 400 en /actions; el supervisor tiene token completo y podría llamar otros endpoints vía shell. Endurecimiento (allowlist de endpoints para el token del supervisor) candidato a P2/P3.
+- Pendiente de revisión humana (no bloquea): verificación visual de la cola de propuestas, badge y toggle YOLO con hc real.
 
 ### Evidence P0
 
