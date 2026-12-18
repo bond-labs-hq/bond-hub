@@ -64,9 +64,9 @@ Decisiones aprobadas por el usuario el 18 de diciembre de 2026, una por fase.
 - Repos: bond-orchestrator, bond-app
 - Dependencias: P2 integrada, verificada y aprobada en revisión técnica.
 - Contrato aditivo propuesto para coordinar ambos repos: cada run de GET /api/v1/supervisor/status puede incluir `attention: { kind, reason }` con kind `human`, `scheduled`, `mechanical`, `unknown` o `none` y reason de texto. Ausencia de clasificación implica información insuficiente para automatizar. La API sigue siendo la autoridad.
-- [ ] Clasificar con evidencia del orquestador. Proteger solicitudes de persona de Gru, pausas, esperas tras reinicio que requieren intervención y reanudaciones previstas incluso ante señales mecánicas simultáneas. Una espera ambigua se informa sin intervenir. Distinguir actividad normal.
-- [ ] Usar la misma política en estado, instrucciones del Supervisor, resumen de vigilia y comprobación en servidor justo antes de ejecutar por /supervisor/vigilia/actions. Rechazar acciones sin causa mecánica actual compatible, sin consumir cuota ni tocar terminales. Mantener topes, backoff, exclusión de no supervisables, delegación y destructivas fuera de vigilia. Conservar los mandos humanos.
-- [ ] Reflejar en el lateral el motivo y el siguiente paso, con compatibilidad ante respuestas anteriores. Añadir pruebas y documentación en ambos repos y entregar evidencia.
+- [x] Clasificar con evidencia del orquestador. Proteger solicitudes de persona de Gru, pausas, esperas tras reinicio que requieren intervención y reanudaciones previstas incluso ante señales mecánicas simultáneas. Una espera ambigua se informa sin intervenir. Distinguir actividad normal.
+- [x] Usar la misma política en estado, instrucciones del Supervisor, resumen de vigilia y comprobación en servidor justo antes de ejecutar por /supervisor/vigilia/actions. Rechazar acciones sin causa mecánica actual compatible, sin consumir cuota ni tocar terminales. Mantener topes, backoff, exclusión de no supervisables, delegación y destructivas fuera de vigilia. Conservar los mandos humanos.
+- [x] Reflejar en el lateral el motivo y el siguiente paso, con compatibilidad ante respuestas anteriores. Añadir pruebas y documentación en ambos repos y entregar evidencia.
 - Aceptación: ni el mensaje automático ni una petición directa reactivan un run que espera a la persona, tiene hora prevista o causa incierta. Si el estado cambia tras el aviso se protege el nuevo estado. Una incidencia mecánica confirmada permite la recuperación correspondiente bajo las guardas existentes. UI, agente y API coinciden.
 - Verificación: controles de ambos repos, matriz de esperas, carrera entre detección y acción, actuación válida y casos negativos. Ante datos obsoletos, informar y volver a consultar. No automatizar por defecto.
 
@@ -82,11 +82,11 @@ Revisión independiente de cada diff y de los resultados antes de integrar. Cons
 | --- | --- | --- | --- | --- | --- |
 | P1 | implemented | passed | approved | pendiente | 3382360 → merge f6e6e84 en bond-app; informe dev y revisión en runs/ de este hub; verificación visual pendiente de revisión humana |
 | P2 | implemented | passed | approved | pendiente | 78fecd7 → merge fb8dc07 en bond-app; informe dev y revisión en runs/ de este hub; verificación visual pendiente de revisión humana |
-| P3 | pending | not_run | pending | pendiente | — |
+| P3 | implemented | passed | approved | pendiente | bond-orchestrator 3514013 → f76fd20; bond-app bea6bd0 → d8ffce0; informes y revisión en runs/ de este hub; verificación visual pendiente de revisión humana |
 
 ## Siguiente paso
 
-Ejecutar P3 con plan-loop (dependencia de P2 cumplida: integrada, verificada y aprobada en revisión técnica). Toca bond-orchestrator y bond-app; el contrato aditivo `attention` del plan coordina ambos repos. El orquestador del loop actualiza este plan al integrar cada fase.
+Plan completo: las tres fases integradas, verificadas y aprobadas en revisión técnica. Pendiente de la persona: aceptación humana de las fases y de las 6 decisiones registradas como proposed (3 del diseño + kevin P1, kevin P3, stuart P3 en las ramas integradas), y la verificación visual en ventana real. Nada se publica: sin push ni PR.
 
 ## Evidencia
 
@@ -100,3 +100,8 @@ Ejecutar P3 con plan-loop (dependencia de P2 cumplida: integrada, verificada y a
 - P2 · revisión técnica: stuart (gufo-inkling), rama `plan/supervisor-de-la-factoria-p2-rev`; veredicto APROBADA con 4 hallazgos menores no bloqueantes (señal goto reclamada antes de procesar; «Ir al ticket» sobre Ready sin run abre el diálogo de launch; secciones stale muestran datos viejos sin marcar error; ticket_id sin trim). Informe en `docs/decisions/runs/2026-12-18-stuart-revisa-solo-el-diff-f6e6e84-plan-supervi.md`.
 - P2 · integración: merge `--no-ff` fb8dc07 en main de bond-app; verificación reejecutada en main con el mismo resultado.
 - P2 · pendiente de revisión humana: verificación visual en ventana real (anchura del lateral, tooltips).
+- P3 · desarrollo: rama vertical `plan/supervisor-de-la-factoria-p3` — kevin en bond-orchestrator (commit 3514013, base ceda16a; informe en `docs/decisions/runs/2026-12-18-kevin-implementad-solo-la-fase-p3-esperas-y-au.md`) y stuart en bond-app (commit bea6bd0, base fb8dc07; informe en `docs/decisions/runs/2026-12-18-stuart-implementad-solo-la-fase-p3-esperas-y-au.md`). Contrato aditivo `attention: { kind, reason }` respetado por ambos lados.
+- P3 · verificación (orquestador, en worktrees y tras merges): bond-orchestrator `npm run typecheck` OK y `npm test` 807/807 con HOME temporal (los 2 fallos de p3-debt con HOME real son de entorno y preexistentes, verificados en la base); bond-app `npm run typecheck` OK, `npm test` 663/663 y `npm run test:ui` 201/201 con HOME temporal. Reejecutado en ambas mains tras integrar.
+- P3 · revisión técnica: dos revisores inkling en paralelo — bob en el diff del orquestador (APROBADA con 5 hallazgos menores: dependencia circular orchestrator↔supervisor-attention; brief sin esperas protegidas cuando issues vacío; fila YOLO pending cuenta para cuota 24h; approve humano no re-comprueba causa; @types/node ausente en el entorno del revisor) e informe en `docs/decisions/runs/2026-12-18-bob-revisa-solo-el-diff-ceda16a-plan-supervi.md`; stuart2 en el diff de bond-app (APROBADA con 4 hallazgos menores: nota Factoría duplicada; reason sin truncado; datos stale sin marcar en sección ampliada; decisión creada a mano en vez de vía herramienta — informe solo en el terminal t5m, sin run de bond). Matriz de esperas de 10 casos entregada y coherente con la decisión.
+- P3 · integración: merges `--no-ff` f76fd20 (bond-orchestrator) y d8ffce0 (bond-app); verificación reejecutada en ambas mains con el mismo resultado.
+- P3 · pendiente de revisión humana: cómo se leen el bloque de attention y la nota «N con espera» en el lateral estrecho en ventana real.
