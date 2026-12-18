@@ -1,0 +1,93 @@
+---
+name: "2026-12-18-supervisor-de-la-factoria"
+description: "Conversar con el Supervisor desde la consola, decidir desde el lateral y respetar las esperas humanas."
+created_at: "2026-12-18T15:25:34Z"
+has_completed_all_phases: false
+---
+
+# Supervisor de la factoría
+
+## Fuente y revisión
+
+- Plan `2026-12-18-supervisor-de-la-factoria`, continuación del [plan inicial](2026-12-15-ejecucion-supervisor.md) y de las issues [#4 a #8](https://github.com/bond-labs-hq/bond-hub/issues?q=is%3Aissue+Supervisor).
+- Petición y aprobación del usuario el 18 de diciembre de 2026. Ejecución local secuencial con plan-loop, sin publicación. La aceptación visual se registra aparte.
+- Bases locales en main al revisar el diseño y los últimos cambios de delegación Dockerless. Hub `ac88be3`, bond-app `d47eb8a`, bond-orchestrator `ceda16a`. Respetar [la navegación por espacios](2026-11-23-bond-app-pestanas-paneles.md).
+
+## Objetivo y alcance
+
+Desde el tablero o un ticket, pulsar Supervisor, escribir «¿Qué está bloqueado?» y leer su respuesta sin cerrar nada. La persona decide prioridades. El Supervisor coordina la factoría y presenta intervenciones concretas sobre tickets identificados. Gru dirige su equipo y su loop. El orquestador mantiene el estado, aplica permisos y ejecuta las operaciones.
+
+Conservar la sesión hc global, la API existente, las propuestas, la delegación, informes, auditoría, topes y confirmaciones. Nada de tickets ficticios, otro chat, nuevos permisos, planificación automática de dependencias ni cambios en la entrega. No instalar en la configuración real ni operar sobre sesiones o tickets del usuario para probar.
+
+## Contexto verificado y decisiones
+
+En bond-app, `app/mods/bond-titlebar/main.js` abre un diálogo modal con auto. `bond-supervisor` intenta mostrar el terminal detrás y anuncia éxito incluso si aún no hay terminal. En `app/layouts/bond.json` la consola empieza oculta. `bond-board` la revela al seleccionar tarjeta y `bond-agents` reconcilia espacios y paneles. Las pruebas actuales de `tests/ui/mods.test.ts` fijan parte del comportamiento anterior.
+
+En bond-orchestrator, `src/core/supervisor-vigil.ts` trata waiting como run_parado. `src/core/orchestrator.ts` ya distingue esperas del loop, reinicios y reanudaciones. El estado agregado actual no expresa esa distinción. Una espera puede cambiar mientras se procesa el aviso.
+
+Decisiones aprobadas por el usuario el 18 de diciembre de 2026, una por fase.
+
+- [P1 · Conversar con el Supervisor desde la consola central](../decisions/2026-12-18-conversar-con-el-supervisor-desde-la-consola-central.md)
+- [P2 · Priorizar decisiones de la factoría en el lateral de Supervisor](../decisions/2026-12-18-priorizar-decisiones-de-la-factoria-en-el-lateral-de-supervisor.md)
+- [P3 · Reservar la vigilia para incidencias mecánicas comprobadas](../decisions/2026-12-18-reservar-la-vigilia-para-incidencias-mecanicas-comprobadas.md)
+
+## Phases
+
+### P1 · Conversación directa y vuelta al trabajo
+
+- Responsable y repositorio propietario: bond-app.
+- Repos: bond-app
+- Dependencias: ninguna. Usar la sesión de la API actual.
+- Contrato visible: Supervisor y Agentes alternan en el lateral derecho. El botón Supervisor revela la consola central y enfoca la sesión global. Ajustes se abre solo a petición.
+- [ ] Sustituir el diálogo inicial por el lateral, mantener accesibles las funciones actuales y documentar el recorrido.
+- [ ] Reutilizar la sesión viva o iniciarla bajo demanda. Manejar arranque pendiente, ausencia de agente, supervisor desactivado, error y reintento sin éxito ficticio. Evitar sesiones duplicadas, overlays de terminal y cambios de foco por refrescos o respuestas tardías.
+- [ ] Volver al tablero o al ticket y su disposición previa sin cerrar terminales, mezclar el Supervisor con agentes del run ni alterar la selección por un refresco. Incluir tickets locales y en contenedor. Si el destino desapareció, ofrecer vuelta al tablero.
+- [ ] Añadir pruebas de transiciones, navegación y fallos. Actualizar las que fijan el modal. Verificar y entregar evidencia para revisión.
+- Aceptación: un clic desde tablero o ticket permite escribir en la sesión correcta al quedar lista. Doble clic no duplica. Cambiar de vista durante el arranque prevalece. Ocultar y reabrir conserva la sesión viva. El modo pestañas o paneles del ticket y su equipo siguen utilizables.
+- Verificación: controles comunes de app y prueba de teclado en sesión aislada desde ambos orígenes, también con cambio rápido y fallo de inicio. Riesgo principal de foco y reconciliación. Ante fallo, mantener accesible la vista de origen y reintentar sin matar sesiones.
+
+### P2 · Decisiones y estado de la factoría
+
+- Responsable y repositorio propietario: bond-app.
+- Repos: bond-app
+- Dependencias: P1 integrada, verificada y aprobada en revisión técnica.
+- Contrato visible: lateral global con resumen compacto y decisiones por delante de los controles secundarios. Usar los recursos actuales de status, actions, vigilia, reports y settings.
+- [ ] Mostrar ticket, motivo, efecto, destino y resultado de cada propuesta. Permitir ir al ticket correcto y regresar al Supervisor. Conservar aprobación o rechazo explícitos, detalles de delegación y advertencia de destructivas incluso con YOLO.
+- [ ] Mantener visibles los pendientes sin robar el foco. Ofrecer historial, informes, vigilia y ajustes bajo demanda. Mostrar errores parciales o datos desconocidos sin confundirlos con cero pendientes.
+- [ ] Probar y documentar el recorrido y presentar resultados para revisión.
+- Aceptación: desde una conversación se puede identificar y resolver una propuesta una sola vez, ver el resultado y seguir escribiendo. Abrir un ticket no envía mensajes ni aprueba nada. Un ticket que ya no existe se indica sin cambiar a otro. Sin pendientes el lateral sigue siendo útil. Los detalles caben en un lateral estrecho con desplazamiento.
+- Verificación: controles comunes de app, casos con dos tickets, red caída, cola vacía, delegación, destructiva y doble clic. Ante fallo de envío, consultar el estado antes de reintentar.
+
+### P3 · Esperas y autonomía
+
+- Responsable: bond-orchestrator para la política y bond-app para su presentación.
+- Repos: bond-orchestrator, bond-app
+- Dependencias: P2 integrada, verificada y aprobada en revisión técnica.
+- Contrato aditivo propuesto para coordinar ambos repos: cada run de GET /api/v1/supervisor/status puede incluir `attention: { kind, reason }` con kind `human`, `scheduled`, `mechanical`, `unknown` o `none` y reason de texto. Ausencia de clasificación implica información insuficiente para automatizar. La API sigue siendo la autoridad.
+- [ ] Clasificar con evidencia del orquestador. Proteger solicitudes de persona de Gru, pausas, esperas tras reinicio que requieren intervención y reanudaciones previstas incluso ante señales mecánicas simultáneas. Una espera ambigua se informa sin intervenir. Distinguir actividad normal.
+- [ ] Usar la misma política en estado, instrucciones del Supervisor, resumen de vigilia y comprobación en servidor justo antes de ejecutar por /supervisor/vigilia/actions. Rechazar acciones sin causa mecánica actual compatible, sin consumir cuota ni tocar terminales. Mantener topes, backoff, exclusión de no supervisables, delegación y destructivas fuera de vigilia. Conservar los mandos humanos.
+- [ ] Reflejar en el lateral el motivo y el siguiente paso, con compatibilidad ante respuestas anteriores. Añadir pruebas y documentación en ambos repos y entregar evidencia.
+- Aceptación: ni el mensaje automático ni una petición directa reactivan un run que espera a la persona, tiene hora prevista o causa incierta. Si el estado cambia tras el aviso se protege el nuevo estado. Una incidencia mecánica confirmada permite la recuperación correspondiente bajo las guardas existentes. UI, agente y API coinciden.
+- Verificación: controles de ambos repos, matriz de esperas, carrera entre detección y acción, actuación válida y casos negativos. Ante datos obsoletos, informar y volver a consultar. No automatizar por defecto.
+
+## Verificación y revisión
+
+En cada worktree y tras la integración local, ejecutar `npm run typecheck` y `npm test` en los repos afectados y además `npm run test:ui` en bond-app. No hay script lint independiente en estas bases. Comparar fallos con el mismo entorno en la base y documentarlos. Probar con dobles o hc aislado, sin proveedores de pago. Ningún fallo introducido se considera aprobado.
+
+Revisión independiente de cada diff y de los resultados antes de integrar. Conservar las ramas y no publicar. Si falla la integración, detener el avance y corregir en la rama del equipo sin pisar cambios ajenos. Registrar las verificaciones visuales pendientes de una ventana real por separado.
+
+## Progress
+
+| Fase | Implementación | Verificación | Revisión técnica | Aceptación humana | Evidencia |
+| --- | --- | --- | --- | --- | --- |
+| P1 | pending | not_run | pending | pendiente | — |
+| P2 | pending | not_run | pending | pendiente | — |
+| P3 | pending | not_run | pending | pendiente | — |
+
+## Siguiente paso
+
+Ejecutar P1 con plan-loop en bond-app. El orquestador del loop actualiza este plan al integrar cada fase.
+
+## Evidencia
+
+Se adjuntarán referencias a los informes de desarrollo y revisión de cada fase y los resultados de la verificación local.
