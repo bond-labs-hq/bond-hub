@@ -2,8 +2,8 @@
 name: "2026-12-15-ejecucion-supervisor"
 description: "Supervisor: agente persistente con control de la factoría Bond — supervisa tickets, ayuda si se cuelgan, informes de status; ambición: hacer todo lo que se hace desde la UI. Borrador para refinar."
 created_at: "2026-12-15T00:00:00Z"
-last_implementation_at: "2026-12-18T12:55:43Z"
-has_completed_all_phases: false
+last_implementation_at: "2026-12-18T13:39:28Z"
+has_completed_all_phases: true
 ---
 
 # Supervisor: agente de control de la factoría
@@ -111,7 +111,15 @@ Resueltas también en la conversación del 2026-12-15:
 | P0 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `a1284d5` (merge de `plan/ejecucion-supervisor-p0`, commits 3541199 + 04f8bd5); bond-app `25de19b` (merge, commits 87fb547 + 2c0a5b6) | pendiente |
 | P1 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `fbe630f` (merge de `plan/ejecucion-supervisor-p1`, commit ebbb967); bond-app `8002f4d` (merge, commit 45dacaf) | pendiente |
 | P2 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `6fd7a3a` (merge de `plan/ejecucion-supervisor-p2`, commits b0dfdee + e564d77); bond-app `aeb9196` (merge, commits 8656254 + 9145693 + 45a3512) | pendiente |
-| P3 | pending | - | - | - |
+| P3 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `f45da70` (merge de `plan/ejecucion-supervisor-p3`, commits 02a1932 + f1e2039); bond-app `d9c7205` (merge, commits 2e8ec86 + 9fcfdaf) | pendiente |
+
+### Evidence P3
+
+- Verificación ejecutada en main: bond-orchestrator typecheck limpio y `npm test` 783/785 (2 preexistentes p3-debt); bond-app typecheck limpio, `npm run test:ui` 177/177 y `npm test` 661/663 (mismos 2).
+- Dos rondas de revisión: r1 CAMBIOS_REQUERIDOS — la UI no consumía el flag `destructive:boolean` del orquestador y duplicaba la lista de kinds (corregido en 9fcfdaf); falta de test del límite de scope y documentación de eventos sin run_id (corregidos en f1e2039); r2 APROBADA en ambos repos. Path traversal en informes verificado seguro por el revisor.
+- Alcance cerrado por decisiones del orquestador: MCP/CLI fuera (el plan lo condiciona a ergonomía; sin datos de uso); destructivas ejecutables al aprobar solo con primitiva existente (`cancel`, `deliver`, `stop-loop`); `delete`/`merge`/`budget` → 400 al proponer (se hacen desde la UI).
+- Runs: `docs/decisions/runs/2026-12-18-*-p3*.md`.
+- Pendiente de revisión humana (no bloquea): prueba real con hc (sesión del supervisor, vigilia, cola de propuestas, panel Factoría, informes); aceptación de las fases y de las decisiones `proposed` de los agentes en los repos.
 
 ### Evidence P2
 
