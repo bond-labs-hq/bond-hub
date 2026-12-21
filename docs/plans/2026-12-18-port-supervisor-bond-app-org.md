@@ -75,7 +75,7 @@ Repos: `bond-app`. Depende de P2. Referencia legacy: commits 3382360 (consola ce
 
 ## Evidence
 
-- **P1**: dev 7664b02 (revisión inkling APROBADA con notas menores: decisión de port queda `proposed` con link stale a 50cb99c; `digestLines` hereda el matiz del legacy —corregir en P2/P3—; supervisor.svg versionado para el botón de P2). Verificación: `test:mods` 208/208 y `test:scripts` 248/248 contra binario compilado desde el mismo commit (dev y revisor), `bond-app check` passed, `cargo test -p bond-app` 704/704 (paridad i18n). En `main` integrada (ff a 7664b02): `test:scripts` 248/248; `test:mods` falla 4 tests del fichero nuevo del supervisor **solo** contra el binario release instalado (compilado 2026-12-14, anterior a main): mismatch de entorno, no regresión (el CI del repo compila desde fuente). El commit 50cb99c (config bond) quedó revisado y aceptado: sigue la convención del org.
+- **P1**: dev 7664b02 (revisión inkling APROBADA con notas menores: decisión de port queda `proposed` con link stale a 50cb99c; `digestLines` hereda el matiz del legacy —corregir en P2/P3—; supervisor.svg versionado para el botón de P2). Verificación: `test:mods` 208/208 y `test:scripts` 248/248 contra binario compilado desde el mismo commit (dev y revisor), `bond-app check` passed, `cargo test -p bond-app` 704/704 (paridad i18n). En `main` integrada (ff a 7664b02): `test:scripts` 248/248 y `test:mods` **208/208** con binario compilado desde main (verificado post-integración). Con el binario release instalado (compilado 2026-12-14, anterior a main) 4 tests del supervisor dan mismatch: entorno, no regresión (el CI del repo compila desde fuente). El commit 50cb99c (config bond) quedó revisado y aceptado: sigue la convención del org.
 
 ## Scope and exclusions
 
