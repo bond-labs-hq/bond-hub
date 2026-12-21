@@ -2,8 +2,8 @@
 name: "2026-12-18-port-supervisor-bond-app-org"
 description: "Portar todo el modo supervisor (núcleo P0-P3 del plan 2026-12-15-ejecucion-supervisor + rediseño supervisor-de-la-factoria) desde la línea legacy de bond-app al repo vivo bond-labs-hq/bond-app (fork Rust de herdr-app, mods en defaults/mods/)."
 created_at: "2026-12-18T00:00:00Z"
-last_implementation_at: null
-has_completed_all_phases: false
+last_implementation_at: "2026-12-21T00:00:00Z"
+has_completed_all_phases: true
 ---
 
 # Port del modo supervisor a bond-labs-hq/bond-app
@@ -71,12 +71,14 @@ Repos: `bond-app`. Depende de P2. Referencia legacy: commits 3382360 (consola ce
 | --- | --- | --- | --- | --- |
 | P1 | done (7664b02) | done (208/208 mods + 248/248 scripts + check + i18n Rust, binario desde fuente) | merged main (ff) | - |
 | P2 | done (343cd77) | done (218/218 mods + 248/248 scripts, binario de main) | merged main (ff) | - |
-| P3 | pending | - | - | - |
+| P3 | done (75bd1d6) | done (248/248 mods + 248/248 scripts + cargo 704/704, binario de main) | merged main (ff) + retoques cosméticos | - |
 
 ## Evidence
 
 - **P2**: dev 343cd77 (revisión inkling APROBADA; menores: link `head` stale en la decisión de P2 y `defaults/AGENTS.md` sin mención del botón/flag — ambos se recogen en P3). Botón «Supervisor» + badge («?» en fallo, plural es/en) en titlebar; check «Supervisable» explícito en el alta. Verificación en main integrada: `test:mods` 218/218 y `test:scripts` 248/248 con binario compilado desde main.
 - **P1**: dev 7664b02 (revisión inkling APROBADA con notas menores: decisión de port queda `proposed` con link stale a 50cb99c; `digestLines` hereda el matiz del legacy —corregir en P2/P3—; supervisor.svg versionado para el botón de P2). Verificación: `test:mods` 208/208 y `test:scripts` 248/248 contra binario compilado desde el mismo commit (dev y revisor), `bond-app check` passed, `cargo test -p bond-app` 704/704 (paridad i18n). En `main` integrada (ff a 7664b02): `test:scripts` 248/248 y `test:mods` **208/208** con binario compilado desde main (verificado post-integración). Con el binario release instalado (compilado 2026-12-14, anterior a main) 4 tests del supervisor dan mismatch: entorno, no regresión (el CI del repo compila desde fuente). El commit 50cb99c (config bond) quedó revisado y aceptado: sigue la convención del org.
+
+- **P3**: dev 75bd1d6 (revisión inkling APROBADA; dos retoques cosméticos aplicados en main: puntuación en AGENTS.md y link `head` de la decisión P3). Consola central (conversar con el supervisor), lateral (decisiones + estado + espera por run), delegados Dockerless en el espacio del ticket; pulido de P1/P2 incluido (links stale, AGENTS.md, digestLines). Verificación en main: `test:mods` 248/248, `test:scripts` 248/248, `cargo test --bin bond-app` 704/704 con binario compilado desde main. Nota del dev: no probado en UI real (sandbox), cubierto por `bond-app check` y tests de cableado.
 
 ## Scope and exclusions
 
