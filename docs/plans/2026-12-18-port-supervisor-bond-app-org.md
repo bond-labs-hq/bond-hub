@@ -70,11 +70,12 @@ Repos: `bond-app`. Depende de P2. Referencia legacy: commits 3382360 (consola ce
 | Fase | Implementación | Verificación | Integración | Aceptación humana |
 | --- | --- | --- | --- | --- |
 | P1 | done (7664b02) | done (208/208 mods + 248/248 scripts + check + i18n Rust, binario desde fuente) | merged main (ff) | - |
-| P2 | pending | - | - | - |
+| P2 | done (343cd77) | done (218/218 mods + 248/248 scripts, binario de main) | merged main (ff) | - |
 | P3 | pending | - | - | - |
 
 ## Evidence
 
+- **P2**: dev 343cd77 (revisión inkling APROBADA; menores: link `head` stale en la decisión de P2 y `defaults/AGENTS.md` sin mención del botón/flag — ambos se recogen en P3). Botón «Supervisor» + badge («?» en fallo, plural es/en) en titlebar; check «Supervisable» explícito en el alta. Verificación en main integrada: `test:mods` 218/218 y `test:scripts` 248/248 con binario compilado desde main.
 - **P1**: dev 7664b02 (revisión inkling APROBADA con notas menores: decisión de port queda `proposed` con link stale a 50cb99c; `digestLines` hereda el matiz del legacy —corregir en P2/P3—; supervisor.svg versionado para el botón de P2). Verificación: `test:mods` 208/208 y `test:scripts` 248/248 contra binario compilado desde el mismo commit (dev y revisor), `bond-app check` passed, `cargo test -p bond-app` 704/704 (paridad i18n). En `main` integrada (ff a 7664b02): `test:scripts` 248/248 y `test:mods` **208/208** con binario compilado desde main (verificado post-integración). Con el binario release instalado (compilado 2026-12-14, anterior a main) 4 tests del supervisor dan mismatch: entorno, no regresión (el CI del repo compila desde fuente). El commit 50cb99c (config bond) quedó revisado y aceptado: sigue la convención del org.
 
 ## Scope and exclusions
