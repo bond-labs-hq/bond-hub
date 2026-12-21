@@ -69,9 +69,9 @@ Repos: `bond-app`. Depende de P2. Referencia legacy: commits 3382360 (consola ce
 
 | Fase | Implementación | Verificación | Integración | Aceptación humana |
 | --- | --- | --- | --- | --- |
-| P1 | done (7664b02) | done (208/208 mods + 248/248 scripts + check + i18n Rust, binario desde fuente) | merged main (ff) | - |
-| P2 | done (343cd77) | done (218/218 mods + 248/248 scripts, binario de main) | merged main (ff) | - |
-| P3 | done (75bd1d6) | done (248/248 mods + 248/248 scripts + cargo 704/704, binario de main) | merged main (ff) + retoques cosméticos | - |
+| P1 | done (7664b02) | done (208/208 mods + 248/248 scripts + check + i18n Rust, binario desde fuente) | merged main (ff) | accepted (2026-12-21, user) |
+| P2 | done (343cd77) | done (218/218 mods + 248/248 scripts, binario de main) | merged main (ff) | accepted (2026-12-21, user) |
+| P3 | done (75bd1d6) | done (248/248 mods + 248/248 scripts + cargo 704/704, binario de main) | merged main (ff) + retoques cosméticos | accepted (2026-12-21, user) |
 
 ## Evidence
 

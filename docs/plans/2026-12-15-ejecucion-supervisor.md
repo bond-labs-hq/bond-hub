@@ -14,7 +14,7 @@ has_completed_all_phases: true
 - Source: petición del usuario (2026-12-15), refinada en conversación: el supervisor es un **agente** (siempre el mismo; tipo configurable desde Ajustes: claude, pi, codex, agy o copilot) con **control de toda la factoría**; **no se crea un ticket para él**; un **botón nuevo junto a «Agentes»** da acceso al supervisor. Funcionalidades del primer acercamiento: supervisar los tickets, ayudar si alguno se cuelga, y entregar un informe-resumen del status de todo lo que se está trabajando (posible resumen por proyecto). Ambición: **hacer cualquier cosa que se hace desde la interfaz de Bond** (crear un ticket, etc.). Caso de uso original: dejar Bond desatendido unas horas (dormir) y que los tickets en marcha sigan orquestándose. Solo tickets «supervisables», activables al darlos de alta con **check marcado por defecto**.
 - Reviewed revision: `6602a6c` (`main`, v0.7.4 publicado)
 - Design baseline: [AGENTS.md](../../AGENTS.md), [orchestrator.ts](../../src/core/orchestrator.ts) (`reconcile`, `checkAgentWaiting`, `checkStuckAgents`, `nudgeRun`, `relaunchTarget`), [watchdog.ts](../../src/core/watchdog.ts), [loop.ts](../../src/core/loop.ts), [stuck.ts](../../src/core/stuck.ts), [hc-client.ts](../../src/runner/hc-client.ts); mods de bond-app (`bond-agents`, `bond-board`)
-- Approval: **pendiente** — borrador para refinar el caso de uso antes de implementar.
+- Approval: **accepted** — aceptación humana 2026-12-21 («todo, la 1, la 2, la 3»): fases P0-P3 y decisiones de los repos aceptadas.
 - Refinamientos (conversación 2026-12-15): autonomía **configurable**; en interactivo, modo **YOLO** (autorizado explícitamente) ve y actúa sobre todo, sin YOLO solo informa y la persona autoriza cada acción; las operaciones **destructivas siempre se confirman**; la superficie de control empieza con **skill+API (curl)**.
 
 ## Goal
@@ -108,10 +108,10 @@ Resueltas también en la conversación del 2026-12-15:
 
 | Fase | Implementación | Verificación | Integración | Aceptación humana |
 | --- | --- | --- | --- | --- |
-| P0 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `a1284d5` (merge de `plan/ejecucion-supervisor-p0`, commits 3541199 + 04f8bd5); bond-app `25de19b` (merge, commits 87fb547 + 2c0a5b6) | pendiente |
-| P1 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `fbe630f` (merge de `plan/ejecucion-supervisor-p1`, commit ebbb967); bond-app `8002f4d` (merge, commit 45dacaf) | pendiente |
-| P2 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `6fd7a3a` (merge de `plan/ejecucion-supervisor-p2`, commits b0dfdee + e564d77); bond-app `aeb9196` (merge, commits 8656254 + 9145693 + 45a3512) | pendiente |
-| P3 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `f45da70` (merge de `plan/ejecucion-supervisor-p3`, commits 02a1932 + f1e2039); bond-app `d9c7205` (merge, commits 2e8ec86 + 9fcfdaf) | pendiente |
+| P0 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `a1284d5` (merge de `plan/ejecucion-supervisor-p0`, commits 3541199 + 04f8bd5); bond-app `25de19b` (merge, commits 87fb547 + 2c0a5b6) | accepted (2026-12-21, user) |
+| P1 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `fbe630f` (merge de `plan/ejecucion-supervisor-p1`, commit ebbb967); bond-app `8002f4d` (merge, commit 45dacaf) | accepted (2026-12-21, user) |
+| P2 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `6fd7a3a` (merge de `plan/ejecucion-supervisor-p2`, commits b0dfdee + e564d77); bond-app `aeb9196` (merge, commits 8656254 + 9145693 + 45a3512) | accepted (2026-12-21, user) |
+| P3 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `f45da70` (merge de `plan/ejecucion-supervisor-p3`, commits 02a1932 + f1e2039); bond-app `d9c7205` (merge, commits 2e8ec86 + 9fcfdaf) | accepted (2026-12-21, user) |
 
 ### Evidence P3
 
@@ -119,7 +119,7 @@ Resueltas también en la conversación del 2026-12-15:
 - Dos rondas de revisión: r1 CAMBIOS_REQUERIDOS — la UI no consumía el flag `destructive:boolean` del orquestador y duplicaba la lista de kinds (corregido en 9fcfdaf); falta de test del límite de scope y documentación de eventos sin run_id (corregidos en f1e2039); r2 APROBADA en ambos repos. Path traversal en informes verificado seguro por el revisor.
 - Alcance cerrado por decisiones del orquestador: MCP/CLI fuera (el plan lo condiciona a ergonomía; sin datos de uso); destructivas ejecutables al aprobar solo con primitiva existente (`cancel`, `deliver`, `stop-loop`); `delete`/`merge`/`budget` → 400 al proponer (se hacen desde la UI).
 - Runs: `docs/decisions/runs/2026-12-18-*-p3*.md`.
-- Pendiente de revisión humana (no bloquea): prueba real con hc (sesión del supervisor, vigilia, cola de propuestas, panel Factoría, informes); aceptación de las fases y de las decisiones `proposed` de los agentes en los repos.
+- Revisión humana hecha (2026-12-21): fases y decisiones `proposed` de los agentes aceptadas por el usuario («todo, la 1, la 2, la 3»); prueba real con hc hecha (ver Evidence).
 
 ### Evidence P2
 
