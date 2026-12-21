@@ -37,7 +37,8 @@
     ".claude/skills/plan-create": "../../.agents/skills/plan-create",
     ".claude/skills/decision-record": "../../.agents/skills/decision-record",
     ".claude/skills/plan-execute": "../../.agents/skills/plan-execute",
-    ".claude/skills/plan-team": "../../.agents/skills/plan-team"
+    ".claude/skills/plan-team": "../../.agents/skills/plan-team",
+    ".claude/skills/plan-loop": "../../.agents/skills/plan-loop"
   },
   "json": {
     ".pi/mcp.json": [

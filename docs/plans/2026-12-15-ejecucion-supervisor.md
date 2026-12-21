@@ -2,8 +2,8 @@
 name: "2026-12-15-ejecucion-supervisor"
 description: "Supervisor: agente persistente con control de la factoría Bond — supervisa tickets, ayuda si se cuelgan, informes de status; ambición: hacer todo lo que se hace desde la UI. Borrador para refinar."
 created_at: "2026-12-15T00:00:00Z"
-last_implementation_at: null
-has_completed_all_phases: false
+last_implementation_at: "2026-12-18T13:39:28Z"
+has_completed_all_phases: true
 ---
 
 # Supervisor: agente de control de la factoría
@@ -103,6 +103,58 @@ Resueltas también en la conversación del 2026-12-15:
 - ~~Agente por defecto~~ → **configurable al arranque de bond y en Ajustes**.
 - ~~Lista de «destructivo»~~ → cancelar/terminar run, borrar (ticket/run/rama), merge/entregar PR, cambiar presupuesto/timeout, parar un loop.
 - ~~UX de autorizaciones~~ → cola de propuestas en el panel del supervisor + aviso cuando haya alguna pendiente.
+
+## Progress
+
+| Fase | Implementación | Verificación | Integración | Aceptación humana |
+| --- | --- | --- | --- | --- |
+| P0 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `a1284d5` (merge de `plan/ejecucion-supervisor-p0`, commits 3541199 + 04f8bd5); bond-app `25de19b` (merge, commits 87fb547 + 2c0a5b6) | pendiente |
+| P1 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `fbe630f` (merge de `plan/ejecucion-supervisor-p1`, commit ebbb967); bond-app `8002f4d` (merge, commit 45dacaf) | pendiente |
+| P2 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `6fd7a3a` (merge de `plan/ejecucion-supervisor-p2`, commits b0dfdee + e564d77); bond-app `aeb9196` (merge, commits 8656254 + 9145693 + 45a3512) | pendiente |
+| P3 | implemented (2026-12-18, loop `plan-loop`) | passed — verificado en main por el orquestador | bond-orchestrator `f45da70` (merge de `plan/ejecucion-supervisor-p3`, commits 02a1932 + f1e2039); bond-app `d9c7205` (merge, commits 2e8ec86 + 9fcfdaf) | pendiente |
+
+### Evidence P3
+
+- Verificación ejecutada en main: bond-orchestrator typecheck limpio y `npm test` 783/785 (2 preexistentes p3-debt); bond-app typecheck limpio, `npm run test:ui` 177/177 y `npm test` 661/663 (mismos 2).
+- Dos rondas de revisión: r1 CAMBIOS_REQUERIDOS — la UI no consumía el flag `destructive:boolean` del orquestador y duplicaba la lista de kinds (corregido en 9fcfdaf); falta de test del límite de scope y documentación de eventos sin run_id (corregidos en f1e2039); r2 APROBADA en ambos repos. Path traversal en informes verificado seguro por el revisor.
+- Alcance cerrado por decisiones del orquestador: MCP/CLI fuera (el plan lo condiciona a ergonomía; sin datos de uso); destructivas ejecutables al aprobar solo con primitiva existente (`cancel`, `deliver`, `stop-loop`); `delete`/`merge`/`budget` → 400 al proponer (se hacen desde la UI).
+- Runs: `docs/decisions/runs/2026-12-18-*-p3*.md`.
+- Pendiente de revisión humana (no bloquea): prueba real con hc (sesión del supervisor, vigilia, cola de propuestas, panel Factoría, informes); aceptación de las fases y de las decisiones `proposed` de los agentes en los repos.
+
+### Evidence P2
+
+- Verificación ejecutada en main: bond-orchestrator typecheck limpio y `npm test` 766/768 (2 preexistentes p3-debt); bond-app typecheck limpio, `npm run test:ui` 172/172 y `npm test` 661/663 (mismos 2).
+- Dos rondas de revisión: r1 CAMBIOS_REQUERIDOS — [ALTO] `vigilAct` descartaba `params` y relaunch/resume fallaban siempre en vigilia disparando backoff falso (corregido en e564d77 con tests de éxito y documentación en el skill); r2 — orchestrator limpio, [MEDIO] la nota corregida sobre YOLO seguía gateada `.when(yolo)` en bond-app (corregida en 45a3512, verificada por el orquestador en el diff: ungating exacto de 3 líneas). Runs: `docs/decisions/runs/2026-12-18-*-p2*.md`.
+- Guardas server-side verificadas por el revisor: supervisable obligatorio, destructivas 400, topes 5/24h + noche (12h) → 429, backoff 3 fallos, actor `vigilia` en auditoría; destructivas señalizadas en el digest, nunca ejecutadas (aunque YOLO).
+- Anotado por el revisor (no bloqueante): relaunch sin `name` válido crea acción failed y consume hueco del tope 5/24h; `/vigilia/actions` no exige despertar en curso (decisión registrada en el repo).
+- Pendiente de revisión humana (no bloquea): una noche real de vigilia con hc y runs reales (temporizadores, digest al chat).
+
+### Evidence P1
+
+- Verificación ejecutada en main: bond-orchestrator `npm run typecheck` limpio y `npm test` 740/742 (2 preexistentes p3-debt); bond-app typecheck limpio, `npm run test:ui` 165/165 y `npm test` 661/663 (mismos 2 preexistentes).
+- Una ronda de revisión, veredicto APROBADA en ambos repos (runs `docs/decisions/runs/2026-12-18-{kevin,stuart}-revisa-la-fase-p1-*.md`). Hallazgos no bloqueantes anotados para pulido (P3): badge de pendientes puede quedar rancio con el orquestador caído (bond-supervisor/main.js ~124-133; en fallo, ocultar badge o marcarlo «desconocido»); typo ES/EN en el skill empaquetado (supervisor-skill.ts ~104); falta test de persistencia del tope tras reinicio; con YOLO una propuesta emite dos eventos supervisor.action (pending→executed), documentar o deduplicar.
+- Hueco conocido asumido por diseño (anotado por el revisor): las guardas de destructivas en P1 son convención del skill + 400 en /actions; el supervisor tiene token completo y podría llamar otros endpoints vía shell. Endurecimiento (allowlist de endpoints para el token del supervisor) candidato a P2/P3.
+- Pendiente de revisión humana (no bloquea): verificación visual de la cola de propuestas, badge y toggle YOLO con hc real.
+
+### Evidence P0
+
+- Verificación ejecutada en main (no en worktree): bond-orchestrator `npm run typecheck` limpio y `npm test` 726/728 (los 2 fallos son preexistentes de entorno en `tests/unit/p3-debt.test.ts`, confirmados también en main); bond-app `npm run typecheck` limpio, `npm run test:ui` 158/158 y `npm test` 661/663 (mismos 2 preexistentes).
+- Dos rondas de revisión (rev1: CAMBIOS_REQUERIDOS en orchestrator — carrera de `session/start` [ALTO], runs finished en el status, falta test post-reinicio; rev2: APROBADA en ambos repos). Correcciones: `04f8bd5` (orchestrator) y `2c0a5b6` (app).
+- Runs del loop en la memoria de decisiones del hub: `docs/decisions/runs/2026-12-18-{kevin,stuart,bob,dave}-*.md` (8 runs: implementación, revisión r1, corrección, revisión r2 por repo).
+- Previo al loop: integrado en main del orquestador el incremento pre-existente del flag `supervisable` (merge `5c8f425`, rama `team/supervisor-p0`, commit `dc93dd9`), verificado por el orquestador (typecheck verde; tests sin regresión).
+- Pendiente de revisión humana (no bloquea): verificación visual de la UI (botón «Supervisor» junto a «Agentes», panel, ajustes, check «Supervisable» en el alta) con un orquestador y hc reales — los agentes la probaron estáticamente (mods.test/herdr-app check) sin hc real.
+- Limitación conocida de P0 (anotada por los devs): si el terminal hc del supervisor muere, la sesión se reinventa sin reanudar la sesión anterior del agente; el «siempre el mismo» pleno (--resume) queda para P1.
+
+### Prueba real (2026-12-18, post-integración)
+
+Recorrido con el orquestador del repo (puerto 6969, data-dir `~/.bond-app`) y la sesión del supervisor viva (hc `t55`):
+
+- Ajustes P0-P3 vía API; sesión persistente arrancada; skill `AGENTS.md` generado (0600).
+- «¿Cómo vamos?» → informe-resumen por proyecto en el chat **y guardado como artefacto** (`POST /reports`, id `7c60fd6f…`).
+- Cola de propuestas: nudge propuesto por el supervisor → `pending` (`destructive:false`) → aprobado por API → `executed` (el nudge llegó al terminal `t44`); auditoría `supervisor.action` ×2 y `supervisor.report` ×1.
+- Vigilia: despertar manual OK (digest «sin problemas»); **despertar automático real a las 14:02 UTC**: detectó el run del ticket «Feature Modo Supervisor» en espera, ejecutó un nudge con actor `vigilia` y lo contó en `actions_in_night` — el caso de uso original (Bond desatendido) verificado en vivo.
+- UI: mods del repo sincronizados a `~/.config/bond-app/mods` (home real de la app de escritorio; `app:install` por defecto apunta a `~/.config/herdr-app`); backup en `/tmp/bond-app-mods-backup-20261218`. Pendiente de confirmación visual: botón «Supervisor», panel Factoría, cola y ajustes.
+- Anotación del propio recorrido: quedaba pte. confirmación del usuario del botón Supervisor en la UI al momento del despertar automático de la vigilia.
 
 ## Scope and exclusions
 
