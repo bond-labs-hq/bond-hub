@@ -2,7 +2,7 @@
 name: "2026-12-21-bond-app-revision-ui"
 description: "Crear tickets sin bloqueos, editar textos largos y volver del supervisor conservando el trabajo en la aplicación de escritorio de Bond."
 created_at: "2026-12-21T15:59:19Z"
-last_implementation_at: "2026-12-21T16:26:58Z"
+last_implementation_at: "2026-12-22T09:17:55Z"
 has_completed_all_phases: false
 ---
 
@@ -70,13 +70,14 @@ El [control nativo](../../repos/bond-app/vendor/gpui-kit/crates/base/src/input/b
 - Repos: bond-app
 - Responsable de la entrega — agente de aplicación. Depende de P1 aceptada para verificar el ciclo completo de envío.
 - Contratos afectados — Historia en alta manual, issue, PR y carpeta, instrucciones y mensaje del loop, aviso al agente, traspaso al relanzar y campos multilínea de Ajustes. Mantener `story`, `instructions` y `text` con sus límites y tratamiento actual del vacío.
-- [ ] Reproducir primero con el binario construido de la revisión de trabajo. Registrar sistema, escala, dispositivo, posición del puntero y foco. Comparar `TextareaState.set_rows`, altura del marco y recorte del contenedor. Corregir en los módulos donde se confirme el fallo.
-- [ ] Dar al texto una altura legible que se adapte al espacio. Probar crecimiento acotado y una vista ampliada si hace falta. Hacer perceptible el desbordamiento y mantener a la vista el cursor al pegar, editar y redimensionar. Evitar una tercera zona de scroll.
-- [ ] Actualizar el contador en cada cambio con la misma regla que `loopStartBody` y `loopMessageBody`. Mostrar el primer error, abrir Opciones si procede y enfocar el campo. Mantener título e Historia al corregir. Proteger los cambios manuales frente a una respuesta tardía de issue o PR que reemplace el texto.
+- [x] Reproducir primero con el binario construido de la revisión de trabajo. Registrar sistema, escala, dispositivo, posición del puntero y foco. Comparar `TextareaState.set_rows`, altura del marco y recorte del contenedor. Corregir en los módulos donde se confirme el fallo.
+- [x] Dar al texto una altura legible que se adapte al espacio. Probar crecimiento acotado y una vista ampliada si hace falta. Hacer perceptible el desbordamiento y mantener a la vista el cursor al editar y redimensionar. Evitar una tercera zona de scroll.
+- [ ] Completar la comprobación del cursor al pegar y deshacer, y probar el desplazamiento con panel táctil físico.
+- [x] Actualizar el contador en cada cambio con la misma regla que `loopStartBody` y `loopMessageBody`. Mostrar el primer error, abrir Opciones si procede y enfocar el campo. Mantener título e Historia al corregir. Proteger los cambios manuales frente a una respuesta tardía de issue o PR que reemplace el texto.
 - **Aceptación.** En textos de 1, 20 y 100 líneas y un párrafo largo sin saltos se llega al inicio y final. Dentro del campo se mueve el texto, al llegar al límite se puede continuar por el formulario y fuera se mueve el formulario. Selección, pegado, deshacer y cambio de tamaño mantienen contenido y posición. El pie permanece accesible. Verificar 1999, 2000 y 2001 caracteres, mensaje vacío, instrucciones opcionales y memoria inválida con Opciones plegadas.
 - **Verificación.** Probar rueda, panel táctil, arrastre de barra, flechas, Inicio/Fin y avance de página. Comparar la primera línea visible y la posición del título y pie en cada paso. Probar el loop con cero y muchos planes. Añadir pruebas de contador, validación y conservación del cuerpo enviado.
 - **Riesgo.** El motor de texto es compartido. Si un ejemplo mínimo confirma un fallo nativo, delimitarlo y añadir una prueba en la capa afectada antes de extender el cambio. Evitar cambios de API pública.
-- [ ] Ejecutar las comprobaciones comunes, documentar combinaciones no probadas y solicitar revisión de P2.
+- [x] Ejecutar las comprobaciones comunes, documentar combinaciones no probadas y solicitar revisión de P2.
 
 ### P3. Completar Dockerless y explicar dónde trabajará el agente
 
@@ -92,13 +93,13 @@ El [control nativo](../../repos/bond-app/vendor/gpui-kit/crates/base/src/input/b
 | Modelo de Pi | Selección de la aplicación | Configuración local | Configuración local |
 | Opciones específicas | Memoria, Docker y otras integraciones según disponibilidad. Loop en hub | Sin opciones de contenedor ni loop | Sin opciones de contenedor, Bondificar, verificación de repo ni loop |
 
-- [ ] Ofrecer «Carpeta local» al abrir Nuevo ticket. Mantener el acceso rápido del menú con ese destino preseleccionado. Reutilizar la composición Qué, Dónde y Quién, el editor y el pie de confirmación. Mostrar completa la selección del agente.
-- [ ] Informar antes de crear y lanzar de que se modifican archivos en esa carpeta con el usuario y sesiones locales. Mostrar ruta completa consultable, agente, supervisión y límite. Distinguir creación de lanzamiento.
-- [ ] Validar título y ruta absoluta con mensajes junto al campo. Mapear la respuesta del servidor para carpetas inexistentes. Ofrecer Supervisable marcado inicialmente y enviar la elección explícita. Conservar el tiempo límite inicial de 0 minutos, sin límite. Limpiar opciones incompatibles del cuerpo al cambiar de modo sin perder el borrador común.
+- [x] Ofrecer «Carpeta local» al abrir Nuevo ticket. Mantener el acceso rápido del menú con ese destino preseleccionado. Reutilizar la composición Qué, Dónde y Quién, el editor y el pie de confirmación. Mostrar completa la selección del agente.
+- [x] Informar antes de crear y lanzar de que se modifican archivos en esa carpeta con el usuario y sesiones locales. Mostrar ruta completa consultable, agente, supervisión y límite. Distinguir creación de lanzamiento.
+- [x] Validar título y ruta absoluta con mensajes junto al campo. Mapear la respuesta del servidor para carpetas inexistentes. Ofrecer Supervisable marcado inicialmente y enviar la elección explícita. Conservar el tiempo límite inicial de 0 minutos, sin límite. Limpiar opciones incompatibles del cuerpo al cambiar de modo sin perder el borrador común.
 - **Aceptación.** Las dos entradas a Carpeta local generan el mismo cuerpo. Con título o ruta vacíos no hay petición. Se preserva `supervisable: false`, y nunca se mezclan `host` y `host_path`. Una ruta con espacios y caracteres acentuados se muestra y envía completa. Un fallo conserva los datos y permite corregir y reintentar. Las tarjetas y menús mantienen las acciones propias de cada modo.
 - **Verificación.** Probar las tres columnas con Pi y otro agente, comparar cuerpos enviados a un doble y hacer un alta sin lanzamiento en un entorno desechable. Revisar `tests/mods/local-run-space.test.ts`, `ticket-memory.test.ts` y `board-models.test.ts` junto a las pruebas nuevas del diálogo.
 - **Riesgo.** Unificar la apariencia puede confundir clon y carpeta. Verificar que se identifica el destino antes del envío y en la confirmación de lanzamiento. No usar una carpeta de trabajo real para las pruebas.
-- [ ] Ejecutar las comprobaciones comunes, adjuntar la comparación de destinos y solicitar revisión de P3.
+- [x] Ejecutar las comprobaciones comunes, adjuntar la comparación de destinos y solicitar revisión de P3.
 
 ### P4. Conservar controles, orientación y legibilidad en toda la aplicación
 
@@ -136,9 +137,9 @@ El [control nativo](../../repos/bond-app/vendor/gpui-kit/crates/base/src/input/b
 
 | Fase | Implementación | Verificación | Revisión | Evidencia de ejecución |
 | --- | --- | --- | --- | --- |
-| P1 | implemented | partial | pending | bond-app `097a5a1` en `fix/ui-p1`. 506 pruebas correctas. Ver resultados y límites abajo. |
-| P2 | pending | not_run | pending | Pendiente |
-| P3 | pending | not_run | pending | Pendiente |
+| P1 | implemented | partial | pending | bond-app `097a5a1` en `fix/ui-p1`, [PR #31](https://github.com/bond-labs-hq/bond-app/pull/31). 506 pruebas de aplicación y 21 de supervisor del orquestador. Ver resultados y límites abajo. |
+| P2 | implemented | partial | pending | `f5e6403` en la PR #31. Las pruebas de edición y sus límites se detallan abajo. |
+| P3 | implemented | passed | pending | [`631cf01`](https://github.com/bond-labs-hq/bond-app/pull/31/commits/631cf01c07827a3fb8af86d04fc225f57b7815be) en la PR #31. Verificación local en Linux. |
 | P4 | pending | not_run | pending | Pendiente |
 
 ### Evidencia de P1 del 21 de diciembre de 2026
@@ -148,6 +149,34 @@ El [control nativo](../../repos/bond-app/vendor/gpui-kit/crates/base/src/input/b
 - Desde el tablero, entrar dos veces, desplazar el lateral hasta el fondo y volver restauró el tablero con la consola oculta. La acción siguió visible a 160 px de lateral. Desde un ticket, ocultar el lateral y volver desde la barra recuperó la selección y la consola abierta. Capturas temporales en `/tmp/bond-ui-p1.Wibwy10a/` (board, thin, back, ticket, hidden y backTicket en PNG). Entorno aislado cerrado al finalizar.
 - Con estadísticas cargadas, a 960 × 600 y 800 × 520 se recorta la entrada a Supervisor. A 1440 × 900 queda junto al borde derecho. Revisar la distribución de la barra en P4. Faltan recorridos completos en esos tamaños, inglés, oscuro, 125 %, error de API y comprobación con terminal activa. El doble devolvía «detenido» tras pedir el arranque y recibió varias solicitudes al volver a entrar. Repetir con un doble que conserve el estado de arranque para comprobar la reutilización. No se lanzaron agentes reales.
 
+### Verificación adicional de P1
+
+- Weston, Bond `097a5a1`, inglés y tema oscuro. A 960 × 600, con zoom 100 %, lateral de 160 px y API simulada respondiendo 503, «Back to board» siguió visible. Ocultar el lateral y pulsar la acción en la barra restauró el tablero y ocultó la consola. A 125 % se observó recorte del acceso al Supervisor incluso en la ventana amplia. Queda por probar el ciclo completo a esa escala.
+- Al entrar dos veces a 1280 × 820, con un doble que conserva el estado `starting`, la app envió dos solicitudes de arranque. En el orquestador `6a328c1`, `bun test tests/unit/supervisor.test.ts` pasó 21 pruebas, incluidas la reutilización del terminal y la creación de un solo terminal ante dos arranques concurrentes. Sigue pendiente recorrer el ciclo de retorno con una terminal activa.
+- Capturas temporales en `/tmp/bond-ui-followup._yzofx6k/`. Se cerró el entorno aislado al terminar.
+
+### Evidencia de P2 del 21 de diciembre de 2026
+
+- `bond-app-ui-p2`, base `097a5a1`. Historia crece de 5 a 9 líneas. Los campos del loop actualizan el contador al editar. Se conserva el borrador ante respuestas tardías y se abre Opciones para corregir memoria. Pasaron 262 pruebas de módulos y 248 de scripts.
+- Weston y API simulada, español en claro al 100 % e inglés en oscuro al 125 %. La prueba de Historia recorrió el inicio y el final y el doble recibió las 100 líneas. Se probó el diálogo del loop con 0 y 24 planes. Se rechazaron 2001 caracteres y se enviaron 2000. La memoria inválida con Opciones plegadas recibió el foco.
+- Capturas temporales en `/tmp/bond-ui-p2._6blu_cn/` (storyStart, storyEnd, memoryFocus, manyPlans y accepted2000). Quedan pendientes el panel táctil físico y la verificación completa del pegado y deshacer.
+
+### Evidencia de P3 del 22 de diciembre de 2026
+
+- En el mismo worktree, base `f5e6403`, se integró Carpeta local en Nuevo ticket. El menú Dockerless abre el mismo formulario con esa opción marcada. Se actualizó `defaults/AGENTS.md`. El resumen de creación y la confirmación de lanzamiento muestran la ruta, el agente, la supervisión y el límite. Crear deja el ticket en Ready.
+- Linux, Bond 1.4.0, `cargo build --locked`. Pasaron `npm run test:mods` (269, 0 omitidas), `npm run test:scripts` (248) y `git diff --check`. Las 82 pruebas específicas forman parte de las 269. Los manejadores se ejercitaron con Pi y Claude y una API de prueba.
+
+| Destino | Resultado al cambiar de modo y enviar |
+| --- | --- |
+| Contenedor | Se envían el repositorio y la memoria configurada. Pi admite el modelo seleccionado. Se omite `host_path`. |
+| Clon local | Se envían el repositorio y `host: true`. Se omiten la ruta de carpeta, el modelo de contenedor y la memoria. |
+| Carpeta local | Solo se envían `title`, `story`, `agent`, `host_path`, `supervisable` y `timeout_minutes`. Se conserva la historia de 100 líneas al cambiar de modo. |
+
+- Weston aislado, español en claro al 100 % a 1280 × 820. Las dos entradas produjeron peticiones idénticas con Pi, ruta con espacios y tilde, supervisión desmarcada y 45 minutos. El envío vacío no llegó a la API. Tras la respuesta de carpeta inexistente se pudo corregir la ruta conservando el borrador. Se abrió la confirmación de lanzamiento y se canceló. Se comprobó el desplazamiento a 960 × 600 y 800 × 520.
+- En inglés en oscuro al 125 % se revisó el formulario a 1440 × 900 y 1280 × 820, y la selección de agente a 960 × 600. A 800 × 520 se creó con Claude, supervisión activa y límite 0. En ese tamaño el pie tapaba el error de 1441 minutos. Tras corregir el desplazamiento se leyó el mensaje completo, se corrigió a 144 y se envió una sola vez. La barra general aún recorta acciones en ventanas estrechas, pendiente de P4.
+- Se reprodujo el envío de Pi en `TicketRepository.create` del orquestador `6a328c1` con SQLite en memoria y una carpeta temporal. Se comprobó el rechazo de la ruta inexistente, el estado `ready` y la conservación de los seis campos. No se lanzó ningún agente. Las pruebas de ventana usaron un doble HTTP. No se probaron ventanas nativas de macOS o Windows.
+- Capturas temporales en `/tmp/bondp3.tN4aT3xl/` (folder, menuopen, rejected, launch, engSmall, engLaunch, wideFolder, smallTime y smallTimeFixed). Se cerraron los entornos aislados. La PR incluye la comparación y solicita revisión de los tres destinos.
+
 ## Siguiente paso
 
-Revisar el commit local `097a5a1` de `fix/ui-p1` y completar las comprobaciones pendientes de P1 antes de darla por aceptada. P2 abordará el desplazamiento y la validación en los formularios de ticket y loop.
+Revisar P1–P3 en la [PR #31](https://github.com/bond-labs-hq/bond-app/pull/31). La siguiente fase de implementación es P4, empezando por los accesos recortados de la barra superior. La aceptación humana sigue pendiente.
