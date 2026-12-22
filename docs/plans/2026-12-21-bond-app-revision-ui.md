@@ -2,7 +2,7 @@
 name: "2026-12-21-bond-app-revision-ui"
 description: "Crear tickets sin bloqueos, editar textos largos y volver del supervisor conservando el trabajo en la aplicación de escritorio de Bond."
 created_at: "2026-12-21T15:59:19Z"
-last_implementation_at: "2026-12-22T09:17:55Z"
+last_implementation_at: "2026-12-22T09:58:30Z"
 has_completed_all_phases: false
 ---
 
@@ -118,12 +118,12 @@ El [control nativo](../../repos/bond-app/vendor/gpui-kit/crates/base/src/input/b
 | Acciones y confirmaciones | Revisar lanzamiento, mensajes, memoria, túneles, entrega, cancelación y borrado con dobles. Mantener visible el objeto afectado, la acción principal y una salida segura, incluso con un mensaje largo. |
 
 - [ ] Reproducir primero los riesgos pendientes de la tabla y corregir los fallos confirmados. Priorizar accesos cortados, acciones destructivas ambiguas y bloqueos de teclado.
-- [ ] Dar un mensaje breve y localizado por fallo con una vía de recuperación. Dejar el detalle técnico consultable. No repetir el mismo error en varios avisos ni mostrar secretos.
+- [x] Dar un mensaje breve y localizado por fallo con una vía de recuperación. Dejar el detalle técnico consultable. No repetir el mismo error en varios avisos ni mostrar secretos.
 - [ ] Verificar orden y señal de foco, navegación con Tab y Mayús+Tab, activación con teclado, Escape y devolución del foco. Enter añade una línea en un editor multilínea. Revisar etiquetas de iconos, contraste y estados que dependan solo del color.
 - **Aceptación.** Los controles esenciales siguen visibles o se alcanzan por una acción identificable. No hay texto crítico cortado, solapamientos ni acciones tapadas al redimensionar. Las listas permiten llegar al último elemento sin perder el contexto. Al desconectar y reconectar la API se conserva el borrador. El regreso desde un diálogo no ejecuta una acción accidental.
 - **Verificación.** Aplicar la matriz común y documentar por superficie los casos correctos, fallidos o pendientes. Comprobar la fluidez de listas con datos sintéticos, cambios de selección y búsquedas. Si se observa una pausa, medirla antes de cambiar el renderizado.
 - **Riesgo.** Compactar filas puede esconder acciones. Contrastar el acceso mediante ratón y teclado a ambos anchos y comprobar las dos traducciones antes de aceptar.
-- [ ] Ejecutar las comprobaciones comunes, entregar la matriz con evidencias y solicitar revisión final.
+- [x] Ejecutar las comprobaciones comunes, entregar la matriz con evidencias y solicitar revisión final.
 
 ## Comprobaciones comunes y evidencias
 
@@ -140,7 +140,7 @@ El [control nativo](../../repos/bond-app/vendor/gpui-kit/crates/base/src/input/b
 | P1 | implemented | partial | pending | bond-app `097a5a1` en `fix/ui-p1`, [PR #31](https://github.com/bond-labs-hq/bond-app/pull/31). 506 pruebas de aplicación y 21 de supervisor del orquestador. Ver resultados y límites abajo. |
 | P2 | implemented | partial | pending | `f5e6403` en la PR #31. Las pruebas de edición y sus límites se detallan abajo. |
 | P3 | implemented | passed | pending | [`631cf01`](https://github.com/bond-labs-hq/bond-app/pull/31/commits/631cf01c07827a3fb8af86d04fc225f57b7815be) en la PR #31. Verificación local en Linux. |
-| P4 | pending | not_run | pending | Pendiente |
+| P4 | implemented | partial | pending | `f232fcc`, `1192713` y [`1748e63`](https://github.com/bond-labs-hq/bond-app/pull/31/commits/1748e639308a26aa71d94e62e825a0b6009b81d2) en la PR #31. Matriz y límites de la verificación visual al final. |
 
 ### Evidencia de P1 del 21 de diciembre de 2026
 
@@ -177,6 +177,25 @@ El [control nativo](../../repos/bond-app/vendor/gpui-kit/crates/base/src/input/b
 - Se reprodujo el envío de Pi en `TicketRepository.create` del orquestador `6a328c1` con SQLite en memoria y una carpeta temporal. Se comprobó el rechazo de la ruta inexistente, el estado `ready` y la conservación de los seis campos. No se lanzó ningún agente. Las pruebas de ventana usaron un doble HTTP. No se probaron ventanas nativas de macOS o Windows.
 - Capturas temporales en `/tmp/bondp3.tN4aT3xl/` (folder, menuopen, rejected, launch, engSmall, engLaunch, wideFolder, smallTime y smallTimeFixed). Se cerraron los entornos aislados. La PR incluye la comparación y solicita revisión de los tres destinos.
 
+### Evidencia de P4 del 22 de diciembre de 2026
+
+Se comparó `631cf01` con los cambios de P4 en Linux, Bond 1.4.0 de depuración, Weston y Xwayland, con perfil temporal, API local simulada y datos ficticios. Se alternaron ES claro al 100 %, EN oscuro al 125 % y ES oscuro al 125 %. Se probaron 1280 × 820, 960 × 600, 800 × 520 y 1440 × 900. Las combinaciones no fueron exhaustivas. Se cerraron los entornos aislados.
+
+| Superficie | Pasos y resultado observado | Evidencias y límites |
+| --- | --- | --- |
+| Barra superior y estado | A 960 × 600 con cinco estados, integraciones y actualización, antes desaparecían las acciones a la derecha del buscador. Ahora «Columnas» conserva los filtros y quedan a la vista «Nuevo ticket» y «Supervisor». A 800 × 520 se mantiene la vuelta con 40 propuestas. | `before960`, `after960`, `tabColumns`, `supDisabled`. Los controles nativos de otras plataformas quedan pendientes. |
+| Tablero y sesión | Ampliar Listos y bajar desde la primera tarjeta hasta las 93–100 mantiene arriba el estado, el contador y «Ver todas las columnas». A 125 % se corrigió el cálculo del ancho y el encabezado pasa a dos líneas con el lateral a 420 px. El filtro sin resultados ofrece quitarlo. Al volver del supervisor se conserva la columna. | `beforeScroll`, `last100`, `zoomWidePanel`, `esReturned`. No se observó una pausa que justificara cambiar el renderizado del tablero. Falta comparar la sesión con una terminal activa. |
+| Agentes, consola y pestañas | Lateral a 160, 240 y 420 px con el cierre accesible. Se retiró la segunda acción de ocultar la consola que usaba un aspa de cierre. Las pruebas cubren visibilidad de pestañas y avisos de agentes terminados. | `zoomAlone`, `more960`, `zoomWidePanel`. Pendiente recorrer con muchos agentes reales, bloqueo, análisis, relanzamiento, mensaje y división de panel. |
+| Supervisor | A 160 px quedaban fuera las decisiones. Tras desplazar la cola se ven el contexto, Aprobar, Rechazar y la vuelta fija. Un rechazo al doble produjo una sola petición y el contador pasó de 40 a 39. La sesión desactivada muestra la causa y ofrece la vuelta. | `sup160`, `supScrolled`, `supEnScroll`, `rejected`, `returned`, `supDisabled`. Historial, vigilia y pérdida del origen tienen cobertura automática. Falta reconexión con terminal real. |
+| Bienvenida, asistente, Ajustes y temas | En inglés a 800 × 520 se llegó a Guardar y Eliminar en Jira sin desplazar el menú. El token ficticio se mostró enmascarado. Tras previsualizar el modo claro, Escape recuperó el oscuro y el zoom. Cancelar también restauró la pareja de temas tras cambiar de tema. | `masked`, `themedBefore`, `themedAfter`, `previewLight`, `cancelTheme`. Asistente comprobado con pruebas de configuración. Quedan la primera ejecución completa y el cambio de idioma en una misma sesión. |
+| Hubs, catálogos y selectores | La rueda sobre PR desplazaba todo el formulario. La paginación permite elegir la PR 61 de 61, el repositorio 61 de 61 y la rama 76 de 76. Escape canceló sin crear el hub. Con HTTP 503 se ocultó el detalle sensible y Reintentar recuperó los resultados sin perder el título. | `prEsPicked`, `branchPicked`, `unavailable`, `recovered`. El catálogo y las issues comparten paginación. Falta su recorrido visual completo. |
+| Acciones y confirmaciones | Lanzar y borrar con título largo conservaron el objeto en la cabecera con texto completo al pasar el ratón, Volver y la acción principal. Se cerraron con Escape sin ejecutar. El aviso persistente de actualización queda detrás del diálogo. | `smallLaunch`, `delConfirm`, `safe4`. Quedan por recorrer en pantalla mensajes, memoria, túneles, entrega y cancelación de ejecución. |
+
+- Tab y Enter abrieron el selector de columnas. La apertura por teclado de «Nuevo ticket» produjo un solo diálogo y un solo Escape lo cerró. Espacio lo volvió a abrir desde el botón de origen. Se probó el ciclo en ambos sentidos con 105 controles de fondo en GPUI. El entorno Xwayland no transmitió Mayús de forma fiable con la entrada sintética. Quedan la comprobación física con teclado y panel táctil, el contraste completo, macOS y Windows.
+- `npm run test:mods` pasó 270 pruebas sin omisiones con `BOND_APP_BIN` de este worktree. `npm run test:scripts` pasó 248. `just check` pasó en Linux, incluidas 1854 pruebas de GPUI Base. La prueba de restablecimiento del diseño cargaba módulos que hacían lecturas en otro hilo. Se aislaron esos módulos dentro de la prueba temporal y se repitió cinco veces con éxito, conservando las comprobaciones del diseño y del estado en disco.
+- Después del ajuste final de temas se repitieron la compilación, las pruebas de módulos y `cargo test --locked -p bond-app -p herdr-shell`. Pasaron 707 pruebas del binario y 743 de la biblioteca, además de las de integración. Los casos ignorados por Rust siguen excluidos. `git diff --check` pasó.
+- Capturas y registros temporales locales en `/tmp/bondp4.F0jKJqbk/`. La selección `bond-p4-capturas.zip` reúne 20 capturas. Los registros finales son `ci.log`, `mods7.log`, `scripts.log`, `nativeAll.log` y `repeat.log`.
+
 ## Siguiente paso
 
-Revisar P1–P3 en la [PR #31](https://github.com/bond-labs-hq/bond-app/pull/31). La siguiente fase de implementación es P4, empezando por los accesos recortados de la barra superior. La aceptación humana sigue pendiente.
+Revisar las cuatro fases en la [PR #31](https://github.com/bond-labs-hq/bond-app/pull/31) y completar los recorridos pendientes de la matriz. La aceptación corresponde al usuario. El plan queda abierto hasta esa revisión.
